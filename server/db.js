@@ -239,7 +239,8 @@ export async function initDatabase() {
           ('Femininos', 'perfumes-femininos', 'Mini perfumes importados para mulheres elegantes e marcantes'),
           ('Masculinos', 'perfumes-masculinos', 'Miniaturas masculinas com notas marcantes e imponentes'),
           ('Unissex', 'mini-perfumes-unissex', 'Fragrâncias compartilháveis sofisticadas'),
-          ('Para Presente', 'mini-perfumes-para-presente', 'Opções ideais de perfumes para presentear');
+          ('Para Presente', 'mini-perfumes-para-presente', 'Opções ideais de perfumes para presentear'),
+          ('Coleção Nova', 'colecao-nova', 'Nova coleção 2026 com fotos autorais, alta fixação e catálogo premium');
       `);
       console.log('✨ Categorias padrão criadas no PostgreSQL.');
     }

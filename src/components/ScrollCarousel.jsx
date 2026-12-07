@@ -56,7 +56,7 @@ export default function ScrollCarousel({ children, itemWidth = 250, gap = 16, pa
               style={{
                 width: i === page ? '26px' : '8px', height: '8px', borderRadius: '99px', border: 'none',
                 cursor: 'pointer', padding: 0,
-                backgroundColor: i === page ? '#000000' : '#d0d0d0', transition: 'all 0.2s'
+                backgroundColor: i === page ? 'var(--snack-green-dark)' : '#d4d0c5', transition: 'all 0.2s'
               }}
             />
           ))}

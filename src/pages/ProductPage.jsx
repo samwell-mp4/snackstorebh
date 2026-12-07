@@ -329,7 +329,12 @@ export default function ProductPage({ perfumes, addToCart }) {
           
           <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
             <div style={{ backgroundColor: '#ffffff', border: '1px solid #f0f0f0', borderRadius: '8px', padding: '30px', display: 'flex', alignItems: 'center', justifyContent: 'center', height: '480px', position: 'relative', boxShadow: '0 4px 20px rgba(0,0,0,0.03)' }}>
-              <img src={selectedImage} alt={product.name} style={{ maxHeight: '100%', maxWidth: '100%', objectFit: 'contain', transition: 'all 0.2s ease-in-out' }} />
+              <img 
+                src={selectedImage} 
+                alt={product.name} 
+                onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = '/perfumes/200.webp'; }}
+                style={{ maxHeight: '100%', maxWidth: '100%', objectFit: 'contain', transition: 'all 0.2s ease-in-out' }} 
+              />
               <div style={{ position: 'absolute', top: '20px', left: '20px', backgroundColor: 'var(--snack-green-dark, #172b14)', color: '#fff', padding: '6px 14px', borderRadius: '4px', fontSize: '11px', fontWeight: 'bold', letterSpacing: '1px', textTransform: 'uppercase' }}>
                 {product.volume || '25ml'}
               </div>
@@ -353,7 +358,12 @@ export default function ProductPage({ perfumes, addToCart }) {
                         transition: 'all 0.2s'
                       }}
                     >
-                      <img src={img} alt={`${product.name} miniatura ${idx + 1}`} style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }} />
+                      <img 
+                        src={img} 
+                        alt={`${product.name} miniatura ${idx + 1}`} 
+                        onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = '/perfumes/200.webp'; }}
+                        style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }} 
+                      />
                     </button>
                   );
                 })}
@@ -407,41 +417,7 @@ export default function ProductPage({ perfumes, addToCart }) {
                     </span>
                   )}
                 </div>
-
-                {!isReseller && (
-                  <div style={{ backgroundColor: '#FAF8F2', border: '1px solid #e9d5ff', padding: '8px 14px', borderRadius: '999px', fontSize: '11px', fontWeight: '700', color: '#6b21a8', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                    <Sparkles size={14} color="#6b21a8" />
-                    <span>Preço Atacado: <strong>R$ {wholesalePrice.toFixed(2).replace('.', ',')}</strong> (10+ un)</span>
-                  </div>
-                )}
               </div>
-
-              {/* Banner Atacado para Usuário Deslogado / Comprador Comum */}
-              {!isReseller && (
-                <div style={{
-                  marginBottom: '20px', padding: '12px 16px', borderRadius: '10px',
-                  backgroundColor: '#FAF8F2', border: '1px dashed #d8b4fe',
-                  display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px'
-                }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <span style={{ fontSize: '18px' }}>💎</span>
-                    <div>
-                      <div style={{ fontSize: '12px', fontWeight: '800', color: '#6b21a8' }}>
-                        Deseja revender? Preço no Atacado: R$ {wholesalePrice.toFixed(2).replace('.', ',')}
-                      </div>
-                      <div style={{ fontSize: '11px', color: 'var(--snack-muted)' }}>
-                        Pedido mínimo a partir de 10 unidades com lucros de 80% a 120%.
-                      </div>
-                    </div>
-                  </div>
-                  <Link
-                    to="/atacado-revenda-perfumes/"
-                    style={{ fontSize: '11px', fontWeight: '800', color: '#6b21a8', textDecoration: 'none', borderBottom: '1px solid #6b21a8' }}
-                  >
-                    Tabela de Atacado →
-                  </Link>
-                </div>
-              )}
 
               {/* ÁREA DE COMPRA: VAREJO (DESLOGADO / CLIENTE FINAL) vs REVENDEDOR VIP */}
               {!isReseller ? (

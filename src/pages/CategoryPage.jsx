@@ -9,6 +9,7 @@ const norm = s => (s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toL
 
 const initialCategoryLinks = [
   { slug: 'mini-perfumes-25ml', label: 'Todos' },
+  { slug: 'colecao-nova', label: 'Coleção Nova ✨' },
   { slug: 'brand-collection', label: 'Brand Collection' },
   { slug: 'perfumes-arabes', label: 'Arabic Collection' },
   { slug: 'perfumes-femininos', label: 'Femininos' },
@@ -58,6 +59,10 @@ export default function CategoryPage({ perfumes, addToCart }) {
     base = perfumes.filter(isBrand);
     pageTitle = "Brand Collection 25ml | Mini Perfumes Femininos e Masculinos";
     h1Title = "Perfumes Brand Collection 25ml";
+  } else if (categorySlug === 'colecao-nova') {
+    base = perfumes.filter(p => (p.categorySlugs && p.categorySlugs.includes('colecao-nova')) || (p.tags && (p.tags.includes('Coleção Nova') || p.tags.includes('colecao-nova'))));
+    pageTitle = "Coleção Nova & Lançamentos | Snack Store BH";
+    h1Title = "Coleção Nova & Lançamentos";
   } else if (categorySlug === 'perfumes-arabes') {
     base = perfumes.filter(isArabic);
     pageTitle = "Arabic Collection 25ml | Mini Perfumes Árabes";
@@ -171,33 +176,53 @@ export default function CategoryPage({ perfumes, addToCart }) {
     <>
       <SeoHead
         title={pageTitle}
-        description={`Descubra nossa seleção especial de ${h1Title}. Fragrâncias exclusivas em miniaturas de 25ml por apenas R$ 79,90.`}
+        description={`Descubra nossa seleção especial de ${h1Title}. Fragrâncias exclusivas em miniaturas de 25ml com entrega rápida em BH e envio para todo o Brasil.`}
         url={`/${categorySlug}`}
         schemaType="CollectionPage"
       />
 
-      <div style={{ padding: '24px 16px', borderBottom: '1px solid #f0f0f0', backgroundColor: '#fafafa' }}>
-        <div style={{ maxWidth: '1200px', margin: '0 auto', display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <Link to="/" style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px', fontSize: '13px', color: '#555', textDecoration: 'none' }}>
-            <ArrowLeft size={16} /> Voltar à loja inicial
+      <div style={{ padding: '14px 16px', borderBottom: '1px solid var(--snack-border)', backgroundColor: '#ffffff' }}>
+        <div style={{ maxWidth: '1320px', margin: '0 auto', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', flexWrap: 'wrap' }}>
+          <Link to="/" style={{ cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '12px', fontWeight: 600, color: 'var(--snack-green-dark)', textDecoration: 'none', letterSpacing: '0.3px' }}>
+            <ArrowLeft size={15} /> Voltar à loja inicial
           </Link>
+          <span style={{ fontSize: '11px', color: 'var(--snack-muted)', textTransform: 'uppercase', letterSpacing: '1.2px', fontWeight: 600 }}>
+            Snack Store BH • Curadoria 25ml
+          </span>
         </div>
       </div>
 
-      <section className="category-page" style={{ maxWidth: '1200px', margin: '40px auto 80px auto', padding: '0 16px' }}>
+      <section className="category-page" style={{ maxWidth: '1320px', margin: '28px auto 80px auto', padding: '0 20px' }}>
+        {/* Editorial Boutique Header */}
+        <div className="shop-hero-banner">
+          <div style={{ position: 'relative', zIndex: 1, display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: '20px', flexWrap: 'wrap' }}>
+            <div>
+              <span style={{ display: 'inline-block', fontSize: '10px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '2px', color: 'var(--snack-gold)', marginBottom: '10px' }}>
+                Alta Perfumaria em Miniaturas 25ml
+              </span>
+              <h1 className="editorial-title" style={{ color: '#faf8f2', fontSize: '34px', lineHeight: 1.1, margin: '0 0 10px 0' }}>
+                {h1Title}
+              </h1>
+              <p style={{ color: 'rgba(245, 241, 232, 0.8)', fontSize: '14px', maxWidth: '620px', margin: 0 }}>
+                Fragrâncias importadas e árabes selecionadas com alta fixação, frasco portátil de 25ml e envio expresso para BH e todo o Brasil.
+              </p>
+            </div>
+            <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', backgroundColor: 'rgba(255,255,255,0.1)', border: '1px solid rgba(196, 161, 90, 0.4)', borderRadius: '999px', padding: '8px 16px', backdropFilter: 'blur(8px)' }}>
+              <span style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: '#4ade80' }} />
+              <span style={{ fontSize: '12px', fontWeight: 600, color: '#faf8f2' }}>
+                {shown.length} {shown.length === 1 ? 'perfume disponível' : 'perfumes disponíveis'}
+              </span>
+            </div>
+          </div>
+        </div>
+
         {/* Categorias rápidas */}
-        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '32px' }}>
+        <div className="shop-category-pills">
           {categoryLinks.map(link => (
             <Link
               key={link.slug}
               to={`/${link.slug}`}
-              style={{
-                ...chipStyle(categorySlug === link.slug),
-                textDecoration: 'none',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '4px'
-              }}
+              className={`shop-cat-pill ${categorySlug === link.slug ? 'active' : ''}`}
             >
               {link.label} {categorySlug === link.slug && <ArrowRight size={12} />}
             </Link>
@@ -211,330 +236,300 @@ export default function CategoryPage({ perfumes, addToCart }) {
           style={{
             border: 'none', cursor: 'pointer',
             alignItems: 'center', justifyContent: 'center', gap: '8px',
-            backgroundColor: '#000000', color: '#ffffff',
             fontSize: '12px', fontWeight: 'bold', textTransform: 'uppercase', letterSpacing: '1px'
           }}
         >
-          <SlidersHorizontal size={16} /> Filtrar
+          <SlidersHorizontal size={16} /> Filtrar Catálogo
           {activeCount > 0 && (
-            <span style={{ backgroundColor: '#ffffff', color: '#000000', borderRadius: '50%', padding: '2px 8px', fontSize: '11px' }}>
+            <span style={{ backgroundColor: 'var(--snack-gold)', color: 'var(--snack-green-dark)', borderRadius: '999px', padding: '2px 8px', fontSize: '11px', fontWeight: 800 }}>
               {activeCount}
             </span>
           )}
         </button>
 
-        <div style={{ display: 'flex', gap: '32px', alignItems: 'flex-start', flexWrap: 'wrap' }}>
+        <div className="shop-layout">
 
           {/* Sidebar de filtros */}
-          <aside className={`filters-sidebar ${filtersOpen ? 'filters-open' : ''}`} style={{ flex: '1 1 260px', minWidth: '240px' }}>
+          <aside className={`filters-sidebar shop-sidebar ${filtersOpen ? 'filters-open' : ''}`}>
             <div className="filters-drawer-header" style={{ alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px' }}>
-              <span style={{ fontSize: '14px', fontWeight: 'bold', textTransform: 'uppercase', letterSpacing: '1px' }}>Filtros</span>
-              <button onClick={() => setFiltersOpen(false)} style={{ background: 'none', border: 'none', cursor: 'pointer', display: 'flex' }} aria-label="Fechar filtros">
+              <span style={{ fontSize: '14px', fontWeight: 'bold', textTransform: 'uppercase', letterSpacing: '1px', color: 'var(--snack-green-dark)' }}>Filtros</span>
+              <button onClick={() => setFiltersOpen(false)} style={{ background: 'none', border: 'none', cursor: 'pointer', display: 'flex', color: 'var(--snack-green-dark)' }} aria-label="Fechar filtros">
                 <X size={20} />
               </button>
             </div>
-            <div style={{ backgroundColor: '#fafafa', border: '1px solid #f0f0f0', borderRadius: '4px', padding: '20px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px', gap: '12px', flexWrap: 'wrap' }}>
-            <span style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '12px', fontWeight: 'bold', textTransform: 'uppercase', letterSpacing: '1px' }}>
-              <SlidersHorizontal size={16} /> Filtros
-            </span>
-            {hasActiveFilters && (
-              <button onClick={clearAll} style={{ background: 'none', border: 'none', color: '#000000', fontSize: '11px', fontWeight: 'bold', textTransform: 'uppercase', letterSpacing: '1px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px' }}>
-                <X size={14} /> Limpar filtros
-              </button>
-            )}
-          </div>
-
-          {/* Busca */}
-          <div style={{ position: 'relative', marginBottom: '16px' }}>
-            <Search size={18} style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: '#888888' }} />
-            <input
-              type="text"
-              value={search}
-              onChange={e => setSearch(e.target.value)}
-              placeholder="Buscar por nome ou marca... (ex.: CH, Sauvage, Dior, Yara)"
-              style={{
-                width: '100%', padding: '12px 12px 12px 40px', border: '1px solid #e0e0e0',
-                borderRadius: '2px', fontSize: '14px', outline: 'none', boxSizing: 'border-box'
-              }}
-            />
-            {search && (
-              <button onClick={() => setSearch('')} style={{ position: 'absolute', right: '10px', top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', color: '#888888' }}>
-                <X size={16} />
-              </button>
-            )}
-          </div>
-
-          {/* Gênero */}
-          <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center', marginBottom: '12px' }}>
-            <span style={{ fontSize: '11px', color: '#888888', fontWeight: 'bold', textTransform: 'uppercase', letterSpacing: '1px', minWidth: '70px' }}>Gênero:</span>
-            <button onClick={() => setGender(null)} style={chipStyle(!gender)}>Todos</button>
-            {GENDERS.map(g => (
-              <button key={g} onClick={() => setGender(gender === g ? null : g)} style={chipStyle(gender === g)}>{g}</button>
-            ))}
-          </div>
-
-          {/* Coleção */}
-          <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center', marginBottom: '12px' }}>
-            <span style={{ fontSize: '11px', color: '#888888', fontWeight: 'bold', textTransform: 'uppercase', letterSpacing: '1px', minWidth: '70px' }}>Coleção:</span>
-            <button onClick={() => setCollection(null)} style={chipStyle(!collection)}>Todas</button>
-            <button onClick={() => setCollection(collection === 'brand' ? null : 'brand')} style={chipStyle(collection === 'brand')}>Brand Collection</button>
-            <button onClick={() => setCollection(collection === 'arabic' ? null : 'arabic')} style={chipStyle(collection === 'arabic')}>Arabic Collection</button>
-          </div>
-
-          {/* Marcas */}
-          {brandOptions.length > 1 && (
-            <div style={{ marginBottom: '12px' }}>
-              <span style={{ fontSize: '11px', color: '#888888', fontWeight: 'bold', textTransform: 'uppercase', letterSpacing: '1px', display: 'block', marginBottom: '8px' }}>
-                Marcas ({brandOptions.length}):
-              </span>
-              <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-                <button onClick={() => setActiveBrand(null)} style={chipStyle(!activeBrand)}>Todas as Marcas</button>
-                {visibleBrands.map(([brand, count]) => (
-                  <button key={brand} onClick={() => setActiveBrand(activeBrand === brand ? null : brand)} style={chipStyle(activeBrand === brand)}>
-                    {brand} <span style={{ opacity: 0.6 }}>({count})</span>
-                  </button>
-                ))}
-                {brandOptions.length > 12 && (
-                  <button onClick={() => setShowAllBrands(!showAllBrands)} style={{ ...chipStyle(false), borderStyle: 'dashed' }}>
-                    {showAllBrands ? 'Ver menos' : `Ver todas (${brandOptions.length})`}
+            <div className="shop-filter-card">
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px', gap: '12px', flexWrap: 'wrap' }}>
+                <span style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '12px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '1px', color: 'var(--snack-green-dark)' }}>
+                  <SlidersHorizontal size={15} color="var(--snack-gold)" /> Refinar Busca
+                </span>
+                {hasActiveFilters && (
+                  <button onClick={clearAll} style={{ background: 'none', border: 'none', color: '#b91c1c', fontSize: '11px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.6px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                    <X size={13} /> Limpar
                   </button>
                 )}
               </div>
-            </div>
-          )}
 
-          {/* Ordenação */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-            <span style={{ fontSize: '11px', color: '#888888', fontWeight: 'bold', textTransform: 'uppercase', letterSpacing: '1px', minWidth: '70px' }}>Ordenar:</span>
-            <select
-              value={sort}
-              onChange={e => setSort(e.target.value)}
-              style={{ padding: '10px 12px', border: '1px solid #e0e0e0', borderRadius: '2px', fontSize: '13px', backgroundColor: '#ffffff', outline: 'none' }}
-            >
-              <option value="relevance">Relevância</option>
-              <option value="price-asc">Menor preço</option>
-              <option value="price-desc">Maior preço</option>
-              <option value="name-asc">Nome (A–Z)</option>
-              <option value="name-desc">Nome (Z–A)</option>
-            </select>
-          </div>
+              {/* Busca */}
+              <div style={{ position: 'relative', marginBottom: '18px' }}>
+                <Search size={16} style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: 'var(--snack-muted)' }} />
+                <input
+                  type="text"
+                  value={search}
+                  onChange={e => setSearch(e.target.value)}
+                  placeholder="Nome, marca ou inspiração..."
+                  className="shop-search-input"
+                />
+                {search && (
+                  <button onClick={() => setSearch('')} style={{ position: 'absolute', right: '10px', top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', color: 'var(--snack-muted)' }}>
+                    <X size={15} />
+                  </button>
+                )}
+              </div>
+
+              {/* Gênero */}
+              <div style={{ marginBottom: '16px' }}>
+                <span style={{ fontSize: '10px', color: 'var(--snack-muted)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '1px', display: 'block', marginBottom: '8px' }}>Gênero</span>
+                <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+                  <button onClick={() => setGender(null)} className={`shop-filter-chip ${!gender ? 'active' : ''}`}>Todos</button>
+                  {GENDERS.map(g => (
+                    <button key={g} onClick={() => setGender(gender === g ? null : g)} className={`shop-filter-chip ${gender === g ? 'active' : ''}`}>{g}</button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Coleção */}
+              <div style={{ marginBottom: '16px' }}>
+                <span style={{ fontSize: '10px', color: 'var(--snack-muted)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '1px', display: 'block', marginBottom: '8px' }}>Linha / Coleção</span>
+                <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+                  <button onClick={() => setCollection(null)} className={`shop-filter-chip ${!collection ? 'active' : ''}`}>Todas</button>
+                  <button onClick={() => setCollection(collection === 'brand' ? null : 'brand')} className={`shop-filter-chip ${collection === 'brand' ? 'active' : ''}`}>Brand Collection</button>
+                  <button onClick={() => setCollection(collection === 'arabic' ? null : 'arabic')} className={`shop-filter-chip ${collection === 'arabic' ? 'active' : ''}`}>Arabic Collection</button>
+                </div>
+              </div>
+
+              {/* Marcas */}
+              {brandOptions.length > 1 && (
+                <div style={{ marginBottom: '16px' }}>
+                  <span style={{ fontSize: '10px', color: 'var(--snack-muted)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '1px', display: 'block', marginBottom: '8px' }}>
+                    Marcas ({brandOptions.length})
+                  </span>
+                  <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+                    <button onClick={() => setActiveBrand(null)} className={`shop-filter-chip ${!activeBrand ? 'active' : ''}`}>Todas</button>
+                    {visibleBrands.map(([brand, count]) => (
+                      <button key={brand} onClick={() => setActiveBrand(activeBrand === brand ? null : brand)} className={`shop-filter-chip ${activeBrand === brand ? 'active' : ''}`}>
+                        {brand} <span style={{ opacity: 0.65 }}>({count})</span>
+                      </button>
+                    ))}
+                    {brandOptions.length > 12 && (
+                      <button onClick={() => setShowAllBrands(!showAllBrands)} className="shop-filter-chip" style={{ borderStyle: 'dashed' }}>
+                        {showAllBrands ? 'Ver menos' : `Ver todas (${brandOptions.length})`}
+                      </button>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {/* Ordenação */}
+              <div>
+                <span style={{ fontSize: '10px', color: 'var(--snack-muted)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '1px', display: 'block', marginBottom: '8px' }}>Ordenar por</span>
+                <select
+                  value={sort}
+                  onChange={e => setSort(e.target.value)}
+                  style={{ width: '100%', padding: '10px 12px', border: '1px solid rgba(41,69,31,0.15)', borderRadius: '12px', fontSize: '13px', backgroundColor: '#faf8f2', color: 'var(--snack-text)', outline: 'none', cursor: 'pointer' }}
+                >
+                  <option value="relevance">Relevância</option>
+                  <option value="price-asc">Menor preço</option>
+                  <option value="price-desc">Maior preço</option>
+                  <option value="name-asc">Nome (A–Z)</option>
+                  <option value="name-desc">Nome (Z–A)</option>
+                </select>
+              </div>
             </div>
           </aside>
 
-          {/* Conteúdo: título + grade */}
-          <div style={{ flex: '1 1 600px', minWidth: '0' }}>
-            <div style={{ marginBottom: '24px' }}>
-              <h1 style={{ fontSize: '24px', fontWeight: 'bold', textTransform: 'uppercase', letterSpacing: '1px', margin: '0 0 8px 0' }}>{h1Title}</h1>
-              <span style={{ fontSize: '14px', color: '#555555' }}>Mostrando {shown.length} perfumes</span>
-            </div>
-
+          {/* Conteúdo: grade */}
+          <div className="shop-main-content">
             {/* Filtros ativos */}
             {hasActiveFilters && (
-          <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '24px', alignItems: 'center' }}>
-            <span style={{ fontSize: '11px', color: '#888888', textTransform: 'uppercase', letterSpacing: '1px' }}>Filtros ativos:</span>
-            {search && (
-              <span style={{ display: 'flex', alignItems: 'center', gap: '6px', backgroundColor: '#000000', color: '#ffffff', padding: '6px 12px', borderRadius: '2px', fontSize: '11px', fontWeight: 'bold' }}>
-                "{search}" <button onClick={() => setSearch('')} style={{ background: 'none', border: 'none', color: '#ffffff', cursor: 'pointer', display: 'flex' }}><X size={12} /></button>
-              </span>
+              <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '20px', alignItems: 'center' }}>
+                <span style={{ fontSize: '11px', color: 'var(--snack-muted)', textTransform: 'uppercase', letterSpacing: '1px', fontWeight: 600 }}>Filtros ativos:</span>
+                {search && (
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', backgroundColor: 'var(--snack-green-dark)', color: '#ffffff', padding: '5px 12px', borderRadius: '999px', fontSize: '11px', fontWeight: 600 }}>
+                    "{search}" <button onClick={() => setSearch('')} style={{ background: 'none', border: 'none', color: '#ffffff', cursor: 'pointer', display: 'flex' }}><X size={12} /></button>
+                  </span>
+                )}
+                {gender && (
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', backgroundColor: 'var(--snack-green-dark)', color: '#ffffff', padding: '5px 12px', borderRadius: '999px', fontSize: '11px', fontWeight: 600 }}>
+                    {gender} <button onClick={() => setGender(null)} style={{ background: 'none', border: 'none', color: '#ffffff', cursor: 'pointer', display: 'flex' }}><X size={12} /></button>
+                  </span>
+                )}
+                {collection && (
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', backgroundColor: 'var(--snack-green-dark)', color: '#ffffff', padding: '5px 12px', borderRadius: '999px', fontSize: '11px', fontWeight: 600 }}>
+                    {collection === 'brand' ? 'Brand Collection' : 'Arabic Collection'} <button onClick={() => setCollection(null)} style={{ background: 'none', border: 'none', color: '#ffffff', cursor: 'pointer', display: 'flex' }}><X size={12} /></button>
+                  </span>
+                )}
+                {activeBrand && (
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', backgroundColor: 'var(--snack-green-dark)', color: '#ffffff', padding: '5px 12px', borderRadius: '999px', fontSize: '11px', fontWeight: 600 }}>
+                    {activeBrand} <button onClick={() => setActiveBrand(null)} style={{ background: 'none', border: 'none', color: '#ffffff', cursor: 'pointer', display: 'flex' }}><X size={12} /></button>
+                  </span>
+                )}
+              </div>
             )}
-            {gender && (
-              <span style={{ display: 'flex', alignItems: 'center', gap: '6px', backgroundColor: '#000000', color: '#ffffff', padding: '6px 12px', borderRadius: '2px', fontSize: '11px', fontWeight: 'bold' }}>
-                {gender} <button onClick={() => setGender(null)} style={{ background: 'none', border: 'none', color: '#ffffff', cursor: 'pointer', display: 'flex' }}><X size={12} /></button>
-              </span>
-            )}
-            {collection && (
-              <span style={{ display: 'flex', alignItems: 'center', gap: '6px', backgroundColor: '#000000', color: '#ffffff', padding: '6px 12px', borderRadius: '2px', fontSize: '11px', fontWeight: 'bold' }}>
-                {collection === 'brand' ? 'Brand Collection' : 'Arabic Collection'} <button onClick={() => setCollection(null)} style={{ background: 'none', border: 'none', color: '#ffffff', cursor: 'pointer', display: 'flex' }}><X size={12} /></button>
-              </span>
-            )}
-            {activeBrand && (
-              <span style={{ display: 'flex', alignItems: 'center', gap: '6px', backgroundColor: '#000000', color: '#ffffff', padding: '6px 12px', borderRadius: '2px', fontSize: '11px', fontWeight: 'bold' }}>
-                {activeBrand} <button onClick={() => setActiveBrand(null)} style={{ background: 'none', border: 'none', color: '#ffffff', cursor: 'pointer', display: 'flex' }}><X size={12} /></button>
-              </span>
-            )}
-          </div>
-        )}
 
-        {shown.length === 0 ? (
-          <div style={{ textAlign: 'center', padding: '60px 0', color: '#888888' }}>
-            Nenhum perfume encontrado com esses filtros. Tente limpar alguns filtros.
-          </div>
-        ) : (
-          <>
-            <div className="product-grid">
-              {currentItems.map(perfume => {
-                const isOut = (perfume.stock !== undefined && perfume.stock <= 0) || perfume.is_active === false;
-                const retailVal = parseFloat(perfume.price) || 79.90;
-                const wholesaleVal = perfume.wholesale_price !== undefined ? parseFloat(perfume.wholesale_price) : Math.round((retailVal * 0.72) * 10) / 10;
-                const activePrice = isReseller ? wholesaleVal : retailVal;
-                const priceFormatted = activePrice.toFixed(2).replace('.', ',');
-                const retailFormatted = retailVal.toFixed(2).replace('.', ',');
-                const wholesaleFormatted = wholesaleVal.toFixed(2).replace('.', ',');
-                const originalPrice = (retailVal * 1.5).toFixed(2).replace('.', ',');
+            {shown.length === 0 ? (
+              <div style={{ textAlign: 'center', padding: '64px 24px', backgroundColor: '#ffffff', borderRadius: '20px', border: '1px solid var(--snack-border)', color: 'var(--snack-muted)' }}>
+                <p style={{ fontSize: '15px', marginBottom: '14px' }}>Nenhum perfume encontrado com esses filtros.</p>
+                {hasActiveFilters && (
+                  <button onClick={clearAll} className="shop-cat-pill active" style={{ cursor: 'pointer' }}>
+                    Limpar filtros
+                  </button>
+                )}
+              </div>
+            ) : (
+              <>
+                <div className="product-grid">
+                  {currentItems.map(perfume => {
+                    const isOut = (perfume.stock !== undefined && perfume.stock <= 0) || perfume.is_active === false;
+                    const retailVal = parseFloat(perfume.price) || 79.90;
+                    const wholesaleVal = perfume.wholesale_price !== undefined ? parseFloat(perfume.wholesale_price) : Math.round((retailVal * 0.72) * 10) / 10;
+                    const activePrice = isReseller ? wholesaleVal : retailVal;
+                    const priceFormatted = activePrice.toFixed(2).replace('.', ',');
+                    const retailFormatted = retailVal.toFixed(2).replace('.', ',');
+                    const originalPrice = (retailVal * 1.5).toFixed(2).replace('.', ',');
 
-                return (
-                  <div
-                    key={perfume.code}
-                    onClick={() => navigate(`/produto/${perfume.slug}`)}
-                    style={{
-                      backgroundColor: '#ffffff', cursor: 'pointer',
-                      display: 'flex', flexDirection: 'column', transition: 'transform 0.2s',
-                      position: 'relative',
-                      opacity: isOut ? 0.85 : 1
-                    }}
-                  >
-                    <div style={{
-                      height: '280px', backgroundColor: '#ffffff', display: 'flex',
-                      alignItems: 'center', justifyItems: 'center', justifyContent: 'center', padding: '16px',
-                      border: '1px solid #f0f0f0', borderRadius: '4px', position: 'relative'
-                    }}>
-                      <img 
-                        src={perfume.image} 
-                        alt={perfume.name} 
-                        style={{ maxHeight: '100%', maxWidth: '100%', objectFit: 'contain', filter: isOut ? 'grayscale(35%)' : 'none' }} 
-                      />
-                      <div style={{ position: 'absolute', top: '12px', left: '12px', backgroundColor: '#000000', color: '#ffffff', fontSize: '9px', fontWeight: 'bold', padding: '4px 8px', letterSpacing: '1px', textTransform: 'uppercase' }}>
-                        {perfume.gender}
-                      </div>
-                      {isOut && (
-                        <div style={{ 
-                          position: 'absolute', top: '12px', right: '12px', 
-                          backgroundColor: '#ef4444', color: '#ffffff', fontSize: '10px', 
-                          fontWeight: '800', padding: '4px 8px', borderRadius: '4px', 
-                          letterSpacing: '0.8px', textTransform: 'uppercase',
-                          boxShadow: '0 2px 6px rgba(239,68,68,0.3)'
-                        }}>
-                          Esgotado
-                        </div>
-                      )}
-                    </div>
-
-                    <div style={{ padding: '16px 0 0 0', display: 'flex', flexDirection: 'column', flexGrow: 1 }}>
-                      <span style={{ fontSize: '10px', color: '#888888', fontWeight: 'bold', textTransform: 'uppercase', letterSpacing: '1px' }}>{perfume.brand}</span>
-                      <h3 style={{ fontSize: '14px', margin: '4px 0', color: '#1a1a1a', fontWeight: 'bold', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{perfume.name}</h3>
-                      
-                      <div style={{ marginTop: 'auto', marginBottom: '12px' }}>
-                        <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
-                          {isReseller ? (
-                            <>
-                              <span style={{ fontSize: '11px', color: '#888888', textDecoration: 'line-through' }}>Varejo: R$ {retailFormatted}</span>
-                              <span style={{ fontSize: '14px', fontWeight: 'bold', color: '#7c3aed' }}>R$ {priceFormatted}</span>
-                              <span style={{ fontSize: '8px', fontWeight: '800', backgroundColor: '#f3e8ff', color: '#6b21a8', padding: '2px 5px', borderRadius: '4px', textTransform: 'uppercase' }}>VIP Atacado</span>
-                            </>
-                          ) : (
-                            <>
-                              <span style={{ fontSize: '12px', color: '#888888', textDecoration: 'line-through' }}>R$ {originalPrice}</span>
-                              <span style={{ fontSize: '14px', fontWeight: 'bold', color: isOut ? '#9ca3af' : '#000000' }}>R$ {priceFormatted}</span>
-                            </>
+                    return (
+                      <div
+                        key={perfume.code}
+                        className="product-card"
+                        onClick={() => navigate(`/produto/${perfume.slug}`)}
+                        style={{ opacity: isOut ? 0.85 : 1 }}
+                      >
+                        <div className="product-card-image-container">
+                          <img
+                            src={perfume.image}
+                            alt={perfume.name}
+                            loading="lazy"
+                            style={{ filter: isOut ? 'grayscale(35%)' : 'none' }}
+                          />
+                          <span
+                            className="product-card-badge"
+                            style={{
+                              backgroundColor: 'rgba(23, 43, 20, 0.85)',
+                              color: '#faf8f2',
+                              backdropFilter: 'blur(6px)',
+                              padding: '4px 10px',
+                              borderRadius: '999px',
+                              fontSize: '9px'
+                            }}
+                          >
+                            {perfume.gender}
+                          </span>
+                          {isOut && (
+                            <span
+                              style={{
+                                position: 'absolute', top: '10px', right: '10px', zIndex: 4,
+                                backgroundColor: '#ef4444', color: '#ffffff', fontSize: '9px',
+                                fontWeight: 800, padding: '4px 10px', borderRadius: '999px',
+                                letterSpacing: '0.8px', textTransform: 'uppercase'
+                              }}
+                            >
+                              Esgotado
+                            </span>
                           )}
                         </div>
-                        {!isReseller && (
-                          <div style={{ fontSize: '10px', color: '#6b7280', marginTop: '3px', display: 'flex', alignItems: 'center', gap: '4px' }}>
-                            <span>Atacado:</span>
-                            <span style={{ fontWeight: '700', color: '#7c3aed' }}>R$ {wholesaleFormatted}</span>
-                            <span style={{ fontSize: '9px', opacity: 0.8 }}>(10+ un)</span>
+
+                        <div style={{ padding: '14px 4px 4px 4px', display: 'flex', flexDirection: 'column', flexGrow: 1 }}>
+                          <span style={{ fontSize: '10px', color: 'var(--snack-gold-hover)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '1.1px' }}>
+                            {perfume.brand}
+                          </span>
+                          <h3 className="shop-product-title">{perfume.name}</h3>
+                          {perfume.inspiredBy && (
+                            <span style={{ fontSize: '11px', color: 'var(--snack-muted)', marginBottom: '10px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                              Ref: {perfume.inspiredBy.split('(')[0].trim()}
+                            </span>
+                          )}
+
+                          <div style={{ marginTop: 'auto', marginBottom: '12px', paddingTop: '8px', borderTop: '1px solid rgba(41, 69, 31, 0.07)' }}>
+                            <div style={{ display: 'flex', gap: '8px', alignItems: 'baseline', flexWrap: 'wrap' }}>
+                              {isReseller ? (
+                                <>
+                                  <span style={{ fontSize: '11px', color: 'var(--snack-muted)', textDecoration: 'line-through' }}>R$ {retailFormatted}</span>
+                                  <span style={{ fontSize: '17px', fontWeight: 700, color: '#7c3aed' }}>R$ {priceFormatted}</span>
+                                  <span style={{ fontSize: '9px', fontWeight: 800, backgroundColor: '#f3e8ff', color: '#6b21a8', padding: '2px 6px', borderRadius: '999px', textTransform: 'uppercase' }}>VIP Atacado</span>
+                                </>
+                              ) : (
+                                <>
+                                  <span style={{ fontSize: '11px', color: 'var(--snack-muted)', textDecoration: 'line-through' }}>R$ {originalPrice}</span>
+                                  <span style={{ fontSize: '17px', fontWeight: 700, color: isOut ? '#9ca3af' : 'var(--snack-green-dark)' }}>R$ {priceFormatted}</span>
+                                </>
+                              )}
+                            </div>
                           </div>
-                        )}
+
+                          <button
+                            className="shop-add-btn"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              if (!isOut) addToCart({ ...perfume, price: activePrice });
+                            }}
+                            disabled={isOut}
+                          >
+                            <ShoppingBag size={14} /> {isOut ? 'Esgotado' : 'Adicionar à Sacola'}
+                          </button>
+                        </div>
                       </div>
-
-                      <button
-                        onClick={(e) => { 
-                          e.stopPropagation(); 
-                          if (!isOut) addToCart({ ...perfume, price: activePrice }); 
-                        }}
-                        disabled={isOut}
-                        style={{ 
-                          marginTop: 'auto', 
-                          backgroundColor: isOut ? '#f3f4f6' : '#ffffff', 
-                          color: isOut ? '#9ca3af' : '#000000', 
-                          border: isOut ? '1px solid #e5e7eb' : '1px solid #000000', 
-                          padding: '10px', 
-                          borderRadius: '2px', 
-                          cursor: isOut ? 'not-allowed' : 'pointer', 
-                          display: 'flex', 
-                          alignItems: 'center', 
-                          justifyContent: 'center', 
-                          gap: '6px', 
-                          fontSize: '11px', 
-                          fontWeight: 'bold', 
-                          textTransform: 'uppercase', 
-                          transition: 'all 0.2s' 
-                        }}
-                        onMouseEnter={(e) => { 
-                          if (!isOut) { 
-                            e.currentTarget.style.backgroundColor = '#000000'; 
-                            e.currentTarget.style.color = '#ffffff'; 
-                          } 
-                        }}
-                        onMouseLeave={(e) => { 
-                          if (!isOut) { 
-                            e.currentTarget.style.backgroundColor = '#ffffff'; 
-                            e.currentTarget.style.color = '#000000'; 
-                          } 
-                        }}
-                      >
-                        <ShoppingBag size={14} /> {isOut ? 'Esgotado' : 'Adicionar'}
-                      </button>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-
-            {/* Pagination Controls */}
-            {totalPages > 1 && (
-              <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '8px', marginTop: '48px' }}>
-                <button
-                  onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
-                  disabled={currentPage === 1}
-                  style={{ padding: '8px 16px', border: '1px solid #e0e0e0', backgroundColor: currentPage === 1 ? '#fafafa' : '#fff', color: currentPage === 1 ? '#aaa' : '#000', cursor: currentPage === 1 ? 'not-allowed' : 'pointer', fontWeight: 'bold', fontSize: '12px', textTransform: 'uppercase', borderRadius: '4px' }}
-                >
-                  Anterior
-                </button>
-                
-                <div style={{ display: 'flex', gap: '4px' }}>
-                  {Array.from({ length: totalPages }).map((_, idx) => {
-                    const p = idx + 1;
-                    const isActive = p === currentPage;
-                    return (
-                      <button
-                        key={p}
-                        onClick={() => setCurrentPage(p)}
-                        style={{
-                          width: '36px', height: '36px',
-                          display: 'flex', alignItems: 'center', justifyContent: 'center',
-                          border: isActive ? '1px solid #000' : '1px solid #e0e0e0',
-                          backgroundColor: isActive ? '#000' : '#fff',
-                          color: isActive ? '#fff' : '#555',
-                          fontWeight: 'bold', fontSize: '13px', borderRadius: '4px', cursor: 'pointer'
-                        }}
-                      >
-                        {p}
-                      </button>
                     );
                   })}
                 </div>
 
-                <button
-                  onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
-                  disabled={currentPage === totalPages}
-                  style={{ padding: '8px 16px', border: '1px solid #e0e0e0', backgroundColor: currentPage === totalPages ? '#fafafa' : '#fff', color: currentPage === totalPages ? '#aaa' : '#000', cursor: currentPage === totalPages ? 'not-allowed' : 'pointer', fontWeight: 'bold', fontSize: '12px', textTransform: 'uppercase', borderRadius: '4px' }}
-                >
-                  Próxima
-                </button>
-              </div>
-            )}
-          </>
-        )}
+                {/* Pagination Controls */}
+                {totalPages > 1 && (
+                  <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '8px', marginTop: '48px', flexWrap: 'wrap' }}>
+                    <button
+                      onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
+                      disabled={currentPage === 1}
+                      className="shop-filter-chip"
+                      style={{ padding: '9px 18px', opacity: currentPage === 1 ? 0.45 : 1, cursor: currentPage === 1 ? 'not-allowed' : 'pointer' }}
+                    >
+                      Anterior
+                    </button>
 
+                    <div style={{ display: 'flex', gap: '6px' }}>
+                      {Array.from({ length: totalPages }).map((_, idx) => {
+                        const p = idx + 1;
+                        const isActive = p === currentPage;
+                        return (
+                          <button
+                            key={p}
+                            onClick={() => setCurrentPage(p)}
+                            className={`shop-filter-chip ${isActive ? 'active' : ''}`}
+                            style={{ width: '36px', height: '36px', padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700 }}
+                          >
+                            {p}
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    <button
+                      onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
+                      disabled={currentPage === totalPages}
+                      className="shop-filter-chip"
+                      style={{ padding: '9px 18px', opacity: currentPage === totalPages ? 0.45 : 1, cursor: currentPage === totalPages ? 'not-allowed' : 'pointer' }}
+                    >
+                      Próxima
+                    </button>
+                  </div>
+                )}
+              </>
+            )}
           </div>
         </div>
 
         {categorySlug === 'mini-perfumes-em-bh' && (
-          <div style={{ marginTop: '60px', padding: '40px', backgroundColor: '#f9f9f9', borderRadius: '8px' }}>
-            <h2 style={{ fontSize: '20px', fontWeight: 'bold' }}>Entregas Expressas em Belo Horizonte</h2>
-            <p>A Snack Store oferece entregas no mesmo dia para diversos bairros de BH. Consulte taxa e disponibilidade via WhatsApp.</p>
+          <div style={{ marginTop: '60px', padding: '32px 36px', backgroundColor: '#ffffff', border: '1px solid var(--snack-border)', borderRadius: '20px', boxShadow: '0 8px 24px rgba(23, 43, 20, 0.04)' }}>
+            <h2 className="editorial-title" style={{ fontSize: '22px', marginBottom: '8px' }}>Entregas Expressas em Belo Horizonte</h2>
+            <p style={{ color: 'var(--snack-muted)', fontSize: '14px', margin: 0 }}>A Snack Store oferece entregas no mesmo dia para diversos bairros de BH. Consulte taxa e disponibilidade via WhatsApp.</p>
           </div>
         )}
       </section>

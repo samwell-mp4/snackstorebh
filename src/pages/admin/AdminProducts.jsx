@@ -21,7 +21,8 @@ export default function AdminProducts() {
     bulkUpdate,
     bulkDelete,
     addCategory,
-    addTag
+    addTag,
+    syncFreshCatalog
   } = useStoreData();
 
   const [selectedCodes, setSelectedCodes] = useState([]);
@@ -117,6 +118,8 @@ export default function AdminProducts() {
     if (stockFilter === 'IN_STOCK') matchStock = (p.stock || 0) > (p.min_stock || 5);
     else if (stockFilter === 'LOW_STOCK') matchStock = (p.stock || 0) > 0 && (p.stock || 0) <= (p.min_stock || 5);
     else if (stockFilter === 'OUT_OF_STOCK') matchStock = (p.stock || 0) <= 0;
+    else if (stockFilter === 'HIDDEN') matchStock = p.is_active === false;
+    else if (stockFilter === 'ACTIVE') matchStock = p.is_active !== false;
 
     return matchSearch && matchBrand && matchGender && matchCategory && matchTag && matchStock;
   });
@@ -470,6 +473,94 @@ export default function AdminProducts() {
     showToast(`Planilha de ${selectedProds.length} perfume(s) exportada!`);
   };
 
+  const handleImportCsv = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = async (evt) => {
+      try {
+        const text = evt.target.result;
+        const lines = text.split(/\r?\n/).filter(l => l.trim().length > 0);
+        if (lines.length <= 1) {
+          showToast('Arquivo CSV vazio ou sem linhas de dados.');
+          return;
+        }
+
+        const header = lines[0].split(',').map(h => h.trim().replace(/^["']|["']$/g, '').toLowerCase());
+        const codeIdx = header.findIndex(h => h.includes('sku') || h.includes('code') || h.includes('codigo'));
+        const nameIdx = header.findIndex(h => h.includes('nome') || h.includes('name'));
+        const brandIdx = header.findIndex(h => h.includes('marca') || h.includes('brand'));
+        const priceIdx = header.findIndex(h => h.includes('preco') || h.includes('price'));
+        const wholesaleIdx = header.findIndex(h => h.includes('atacado') || h.includes('wholesale'));
+        const stockIdx = header.findIndex(h => h.includes('estoque') || h.includes('stock'));
+        const imgIdx = header.findIndex(h => h.includes('imagemprincipal') || h.includes('imagem') || h.includes('image'));
+        const carouselIdx = header.findIndex(h => h.includes('carrossel') || h.includes('images'));
+        const catIdx = header.findIndex(h => h.includes('categoria') || h.includes('category'));
+        const tagIdx = header.findIndex(h => h.includes('tag'));
+
+        let count = 0;
+        for (let i = 1; i < lines.length; i++) {
+          const row = lines[i];
+          const matches = row.match(/(".*?"|[^",\s]+)(?=\s*,|\s*$)/g) || row.split(',');
+          const clean = (val) => (val || '').replace(/^["']|["']$/g, '').trim();
+
+          const code = clean(matches[codeIdx]);
+          if (!code) continue;
+
+          const name = nameIdx !== -1 ? clean(matches[nameIdx]) : '';
+          const brand = brandIdx !== -1 ? clean(matches[brandIdx]) : 'Brand Collection';
+          const price = priceIdx !== -1 ? parseFloat(clean(matches[priceIdx])) || 79.9 : 79.9;
+          const wholesale = wholesaleIdx !== -1 ? parseFloat(clean(matches[wholesaleIdx])) || 50.0 : 50.0;
+          const stock = stockIdx !== -1 ? parseInt(clean(matches[stockIdx]), 10) || 10 : 10;
+          const mainImg = imgIdx !== -1 ? clean(matches[imgIdx]) : '/perfumes/200.webp';
+          const carStr = carouselIdx !== -1 ? clean(matches[carouselIdx]) : '';
+          const car = carStr ? carStr.split(';').map(s => s.trim()).filter(Boolean) : [mainImg];
+          const catStr = catIdx !== -1 ? clean(matches[catIdx]) : 'mini-perfumes-25ml;colecao-nova';
+          const cats = catStr.split(';').map(s => s.trim()).filter(Boolean);
+          const tagStr = tagIdx !== -1 ? clean(matches[tagIdx]) : 'Coleção Nova';
+          const tagsList = tagStr.split(';').map(s => s.trim()).filter(Boolean);
+
+          const existing = products.find(p => p.code === code);
+          if (existing) {
+            await updateProduct(code, {
+              ...(name ? { name } : {}),
+              price,
+              wholesale_price: wholesale,
+              stock,
+              image: mainImg,
+              images: car,
+              categorySlugs: Array.from(new Set([...(existing.categorySlugs || []), ...cats])),
+              tags: Array.from(new Set([...(existing.tags || []), ...tagsList]))
+            });
+          } else {
+            await addProduct({
+              code,
+              name: name || `Perfume ${code} 25ml`,
+              brand,
+              volume: '25ml',
+              price,
+              wholesale_price: wholesale,
+              stock,
+              gender: 'Unissex',
+              image: mainImg,
+              images: car,
+              description: `Miniatura importada 25ml de alta fixação.`,
+              categorySlugs: cats,
+              tags: tagsList
+            });
+          }
+          count++;
+        }
+        showToast(`Sucesso! ${count} perfume(s) sincronizados via planilha CSV.`);
+      } catch (err) {
+        showToast('Erro ao importar CSV: ' + err.message);
+      }
+    };
+    reader.readAsText(file);
+    e.target.value = '';
+  };
+
   const handleOpenBulkModal = () => {
     setBulkForm(defaultBulkForm);
     setIsBulkModalOpen(true);
@@ -612,17 +703,116 @@ export default function AdminProducts() {
           </p>
         </div>
 
-        <button
-          onClick={handleOpenAddModal}
-          style={{
-            backgroundColor: 'var(--snack-green-dark)', color: '#FFFFFF', border: 'none',
-            padding: '12px 24px', borderRadius: '999px', fontSize: '12px', fontWeight: '700',
-            cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px', textTransform: 'uppercase',
-            letterSpacing: '0.8px', boxShadow: '0 4px 15px rgba(23,43,20,0.15)'
-          }}
-        >
-          <Plus size={16} /> Novo Perfume
-        </button>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+          {/* Quick Filter: Coleção Nova */}
+          <button
+            type="button"
+            onClick={() => setSelectedCategory(selectedCategory === 'colecao-nova' ? 'ALL' : 'colecao-nova')}
+            style={{
+              backgroundColor: selectedCategory === 'colecao-nova' ? '#996515' : '#FAF5EB',
+              color: selectedCategory === 'colecao-nova' ? '#FFFFFF' : '#854D0E',
+              border: '1.5px solid #D4AF37',
+              padding: '10px 18px',
+              borderRadius: '999px',
+              fontSize: '12px',
+              fontWeight: '700',
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '6px',
+              transition: 'all 0.15s'
+            }}
+          >
+            ✨ Coleção Nova ({products.filter(p => (p.categorySlugs && p.categorySlugs.includes('colecao-nova')) || (p.tags && p.tags.includes('Coleção Nova'))).length})
+          </button>
+
+          {/* Sincronizar Fotos Autorais */}
+          <button
+            type="button"
+            onClick={async () => {
+              setIsSubmitting(true);
+              await syncFreshCatalog();
+              setIsSubmitting(false);
+              showToast('Catálogo sincronizado com sucesso com as fotos autorais!');
+            }}
+            title="Recarregar catálogo e forçar exibição das fotos autorais atualizadas"
+            style={{
+              backgroundColor: '#FAF5EB',
+              color: '#996515',
+              border: '1.5px solid #D4AF37',
+              padding: '10px 16px',
+              borderRadius: '999px',
+              fontSize: '12px',
+              fontWeight: '700',
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '6px'
+            }}
+          >
+            🔄 Sincronizar Fotos
+          </button>
+
+          {/* Download CSV Coleção Nova */}
+          <a
+            href="/catalogo_colecao_nova_snack_store.csv"
+            download="catalogo_colecao_nova_snack_store.csv"
+            title="Baixar planilha CSV oficial da Coleção Nova (51 itens com fotos autorais)"
+            style={{
+              backgroundColor: '#FAF8F2',
+              color: 'var(--snack-green-dark)',
+              border: '1px solid rgba(41,69,31,0.25)',
+              padding: '10px 16px',
+              borderRadius: '999px',
+              fontSize: '12px',
+              fontWeight: '700',
+              textDecoration: 'none',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '6px'
+            }}
+          >
+            📥 CSV Nova Coleção
+          </a>
+
+          {/* Importar CSV */}
+          <label
+            title="Importar produtos em lote via arquivo CSV"
+            style={{
+              backgroundColor: '#FAF8F2',
+              color: 'var(--snack-green-dark)',
+              border: '1px solid rgba(41,69,31,0.25)',
+              padding: '10px 16px',
+              borderRadius: '999px',
+              fontSize: '12px',
+              fontWeight: '700',
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '6px'
+            }}
+          >
+            📤 Importar CSV
+            <input
+              type="file"
+              accept=".csv"
+              onChange={handleImportCsv}
+              style={{ display: 'none' }}
+            />
+          </label>
+
+          <button
+            onClick={handleOpenAddModal}
+            style={{
+              backgroundColor: 'var(--snack-green-dark)', color: '#FFFFFF', border: 'none',
+              padding: '12px 24px', borderRadius: '999px', fontSize: '12px', fontWeight: '700',
+              cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px', textTransform: 'uppercase',
+              letterSpacing: '0.8px', boxShadow: '0 4px 15px rgba(23,43,20,0.15)'
+            }}
+          >
+            <Plus size={16} /> Novo Perfume
+          </button>
+        </div>
       </div>
 
       {/* Filter and Search Bar */}
@@ -701,6 +891,8 @@ export default function AdminProducts() {
           style={{ padding: '9px 12px', borderRadius: '8px', border: '1px solid rgba(41,69,31,0.15)', fontSize: '12px', backgroundColor: '#FAF8F2' }}
         >
           <option value="ALL">Todo o Estoque</option>
+          <option value="ACTIVE">Visíveis no Site</option>
+          <option value="HIDDEN">Ocultos no Site</option>
           <option value="IN_STOCK">Em Estoque</option>
           <option value="LOW_STOCK">Estoque Baixo</option>
           <option value="OUT_OF_STOCK">Esgotados</option>
@@ -970,6 +1162,13 @@ export default function AdminProducts() {
                             <img
                               src={p.image || '/perfumes/200.webp'}
                               alt={p.name}
+                              onError={(e) => {
+                                if (Array.isArray(p.images) && p.images[1] && !e.target.src.includes(p.images[1])) {
+                                  e.target.src = p.images[1];
+                                } else {
+                                  e.target.src = '/perfumes/200.webp';
+                                }
+                              }}
                               style={{ width: '46px', height: '46px', objectFit: 'contain', borderRadius: '8px', backgroundColor: '#fff', border: '1px solid rgba(0,0,0,0.08)', padding: '2px' }}
                             />
                             {photoCount > 1 && (

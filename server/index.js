@@ -31,6 +31,8 @@ app.use(express.urlencoded({ limit: '50mb', extended: true }));
 
 // Serve static assets
 app.use('/uploads', express.static(uploadsDir));
+app.use('/perfumes', express.static(path.join(__dirname, '../public/perfumes')));
+app.use(express.static(path.join(__dirname, '../public')));
 app.use(express.static(path.join(__dirname, '../dist')));
 
 // Helper to calculate default logistics configuration when missing
@@ -141,7 +143,8 @@ let memoryStore = {
     { id: 5, name: 'Masculinos', slug: 'perfumes-masculinos', description: 'Miniaturas masculinas com notas marcantes e imponentes' },
     { id: 6, name: 'Unissex', slug: 'mini-perfumes-unissex', description: 'Fragrâncias compartilháveis sofisticadas' },
     { id: 7, name: 'Para Presente', slug: 'mini-perfumes-para-presente', description: 'Opções ideais de perfumes para presentear' },
-    { id: 8, name: 'Em BH', slug: 'mini-perfumes-em-bh', description: 'Miniaturas com pronta entrega e frete rápido em BH' }
+    { id: 8, name: 'Em BH', slug: 'mini-perfumes-em-bh', description: 'Miniaturas com pronta entrega e frete rápido em BH' },
+    { id: 9, name: 'Coleção Nova', slug: 'colecao-nova', description: 'Nova coleção 2026 com fotos autorais exclusivas, alta fixação e catálogo premium Snack Store BH' }
   ],
   tags: [
     { id: 1, name: 'Mais Vendido', slug: 'mais-vendido' },
@@ -151,7 +154,9 @@ let memoryStore = {
     { id: 5, name: 'Importado Original', slug: 'importado-original' },
     { id: 6, name: 'Promoção', slug: 'promocao' },
     { id: 7, name: 'Pronta Entrega', slug: 'pronta-entrega' },
-    { id: 8, name: 'Exclusivo', slug: 'exclusivo' }
+    { id: 8, name: 'Exclusivo', slug: 'exclusivo' },
+    { id: 9, name: 'Coleção Nova', slug: 'colecao-nova' },
+    { id: 10, name: 'Fotos Autorais', slug: 'fotos-autorais' }
   ],
   users: [
     { id: 1, name: 'Administrador Snack Store', username: 'admin', email: 'admin@snackstorebh.com.br', password_hash: 'Samuca824655!', role: 'admin', phone: '553175650503', status: 'ativo', created_at: new Date().toISOString() },

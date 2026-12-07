@@ -45,7 +45,7 @@ export default function BrandCollectionCatalogo({ perfumes, addToCart }) {
         }}>
           <span style={{ fontSize: '11px', fontWeight: 'bold', letterSpacing: '2px', textTransform: 'uppercase', color: 'var(--snack-gold)', marginBottom: '12px' }}>Downloads & Catálogos</span>
           <h1 style={{ fontSize: 'clamp(28px, 4vw, 44px)', fontWeight: 'bold', fontFamily: 'var(--font-display)', margin: '0 0 16px 0', color: 'var(--snack-gold)', textTransform: 'uppercase', letterSpacing: '1px' }}>
-            Catálogo Brand Collection 2026
+            Catálogo Brand Collection
           </h1>
           <p style={{ fontSize: '15px', color: 'rgba(245,241,232,0.8)', maxWidth: '600px', lineHeight: '1.6', margin: '0 0 28px 0' }}>
             Explore e baixe o nosso catálogo oficial completo de miniaturas de perfumes importados. Praticidade de 25ml com fragrâncias idênticas às de grife.
@@ -167,13 +167,6 @@ export default function BrandCollectionCatalogo({ perfumes, addToCart }) {
                         </>
                       )}
                     </div>
-                    {!isReseller && (
-                      <div style={{ fontSize: '10px', color: '#6b7280', marginTop: '3px', display: 'flex', alignItems: 'center', gap: '4px' }}>
-                        <span>Atacado:</span>
-                        <span style={{ fontWeight: '700', color: '#7c3aed' }}>R$ {wholesaleFormatted}</span>
-                        <span style={{ fontSize: '9px', opacity: 0.8 }}>(10+ un)</span>
-                      </div>
-                    )}
                   </div>
 
                   <div style={{ display: 'flex', gap: '8px' }}>

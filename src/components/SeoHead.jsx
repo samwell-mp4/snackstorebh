@@ -56,11 +56,15 @@ export const SeoHead = ({ title, description, url, imageUrl, schemaType, product
       });
     }
 
+    const productImages = (Array.isArray(productData.images) && productData.images.length > 0)
+      ? productData.images.map(img => img.startsWith('http') ? img : `${siteUrl}${img.startsWith('/') ? '' : '/'}${img}`)
+      : [productData.image ? (productData.image.startsWith('http') ? productData.image : `${siteUrl}${productData.image.startsWith('/') ? '' : '/'}${productData.image}`) : `${siteUrl}/favicon.jpg`];
+
     schemas.push({
       "@context": "https://schema.org/",
       "@type": "Product",
       "name": productData.name,
-      "image": `${siteUrl}${productData.image}`,
+      "image": productImages,
       "description": productData.description,
       "sku": productData.code,
       "brand": {

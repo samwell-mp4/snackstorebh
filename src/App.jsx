@@ -31,7 +31,8 @@ export default function App() {
   const { pathname } = useLocation();
   const { currentUser, role, isStaff } = useAuth();
   const { products, createOrder } = useStoreData();
-  const activePerfumes = products && products.length > 0 ? products : perfumes;
+  const allPerfumes = products && products.length > 0 ? products : perfumes;
+  const activePerfumes = allPerfumes.filter(p => p.is_active !== false);
   const [cart, setCart] = useState([]);
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [cartDrawerTab, setCartDrawerTab] = useState('cart'); // 'cart' | 'checkout'
@@ -699,8 +700,29 @@ export default function App() {
           </div>
 
           {/* Segunda Linha: MENU CATEGORIAS (Escondido em Sticky se desejado, ou sutil) */}
-          <div className="nav-links" style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '28px', borderTop: '1px solid rgba(41,69,31,.04)', paddingTop: '10px' }}>
+          <div className="nav-links" style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '24px', borderTop: '1px solid rgba(41,69,31,.04)', paddingTop: '10px' }}>
             <Link to="/mini-perfumes-25ml/" style={{ cursor: 'pointer', fontSize: '11px', fontWeight: '700', textTransform: 'uppercase', textDecoration: 'none', color: 'var(--snack-text)', letterSpacing: '1px' }}>Todos</Link>
+            
+            <Link to="/colecao-nova/" style={{ 
+              cursor: 'pointer', 
+              fontSize: '11px', 
+              fontWeight: '800', 
+              textTransform: 'uppercase', 
+              textDecoration: 'none', 
+              color: '#854D0E', 
+              letterSpacing: '1px',
+              backgroundColor: '#FAF5EB',
+              padding: '4px 12px',
+              borderRadius: '999px',
+              border: '1.5px solid #D4AF37',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '5px',
+              boxShadow: '0 2px 8px rgba(212,175,55,0.15)',
+              transition: 'all 0.2s'
+            }}>
+              <span>✨</span> Coleção Nova
+            </Link>
             
             {/* FEMININOS MEGA MENU */}
             <div className="mega-menu-trigger">
@@ -823,6 +845,7 @@ export default function App() {
             <nav aria-label="Menu principal celular">
               <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: '6px' }}>
                 {[
+                  { to: '/colecao-nova/', label: '✨ Coleção Nova' },
                   { to: '/mini-perfumes-25ml/', label: 'Todos os Perfumes' },
                   { to: '/perfumes-femininos/', label: 'Femininos' },
                   { to: '/perfumes-masculinos/', label: 'Masculinos' },
@@ -1758,8 +1781,9 @@ export default function App() {
         target="_blank"
         rel="noopener noreferrer"
         aria-label="Falar no WhatsApp"
+        className="whatsapp-float-btn"
         style={{
-          position: 'fixed', bottom: '20px', right: '20px', zIndex: 105,
+          position: 'fixed', bottom: '20px', right: '20px', zIndex: 215,
           width: '58px', height: '58px', borderRadius: '50%', backgroundColor: '#25D366',
           display: 'flex', alignItems: 'center', justifyContent: 'center',
           boxShadow: '0 6px 20px rgba(37, 211, 102, 0.45)', color: '#ffffff',

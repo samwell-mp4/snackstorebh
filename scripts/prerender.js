@@ -57,6 +57,19 @@ const injectMeta = (html, meta) => {
   result = result.replace(/<meta\s+property="og:title"\s+content=".*?"\s*\/?>/i, `<meta property="og:title" content="${escapeHTML(meta.title)}" />`);
   result = result.replace(/<meta\s+property="og:description"\s+content=".*?"\s*\/?>/i, `<meta property="og:description" content="${escapeHTML(meta.description)}" />`);
   result = result.replace(/<meta\s+property="og:url"\s+content=".*?"\s*\/?>/i, `<meta property="og:url" content="${canonicalUrl}" />`);
+  if (meta.image) {
+    const fullImg = meta.image.startsWith('http') ? meta.image : `${SITE_URL}${meta.image.startsWith('/') ? '' : '/'}${meta.image}`;
+    if (result.match(/<meta\s+property="og:image"\s+content=".*?"\s*\/?>/i)) {
+      result = result.replace(/<meta\s+property="og:image"\s+content=".*?"\s*\/?>/i, `<meta property="og:image" content="${fullImg}" />`);
+    } else {
+      result = result.replace('</head>', `<meta property="og:image" content="${fullImg}" />\n</head>`);
+    }
+    if (result.match(/<meta\s+name="twitter:image"\s+content=".*?"\s*\/?>/i)) {
+      result = result.replace(/<meta\s+name="twitter:image"\s+content=".*?"\s*\/?>/i, `<meta name="twitter:image" content="${fullImg}" />`);
+    } else {
+      result = result.replace('</head>', `<meta name="twitter:image" content="${fullImg}" />\n</head>`);
+    }
+  }
 
   // Replace Twitter Card Tags
   result = result.replace(/<meta\s+name="twitter:title"\s+content=".*?"\s*\/?>/i, `<meta name="twitter:title" content="${escapeHTML(meta.title)}" />`);
@@ -113,6 +126,7 @@ console.log("Prerendered Home Page");
 
 const categories = [
   { slug: 'mini-perfumes-25ml', title: 'Mini Perfumes Importados de 25ml - Miniaturas Original | Snack Store', desc: 'Compre mini perfumes importados 25ml originais e árabes. Variedade de fragrâncias de luxo no tamanho compacto ideal.' },
+  { slug: 'colecao-nova', title: 'Coleção Nova 2026 | Lançamentos Snack Store BH', desc: 'Conheça a nova coleção oficial de mini perfumes importados 25ml com lançamentos exclusivos e alta fixação.' },
   { slug: 'brand-collection', title: 'Miniaturas Brand Collection 25ml Original | Snack Store', desc: 'Descubra a coleção de perfumes importados Brand Collection in 25ml. Alta fixação, preço justo e entrega expressa.' },
   { slug: 'perfumes-arabes', title: 'Perfumes Árabes Importados em Miniaturas | Lattafa, Armaf, Afnan', desc: 'Compre os melhores perfumes árabes em miniatura 25ml com fixação nuclear. Compre Lattafa Yara, Asad e mais.' },
   { slug: 'perfumes-femininos', title: 'Miniaturas de Perfumes Femininos Importados 25ml | Snack Store', desc: 'Encontre fragrâncias femininas importadas marcantes e delicadas em frascos de 25ml. O kit perfeito para você.' },
@@ -209,18 +223,29 @@ seoPages.forEach(page => {
 });
 console.log(`Prerendered ${seoPages.length} SEO Landing Pages.`);
 
-// 5. Prerender Product Pages (from perfumesData)
-perfumes.forEach(p => {
+// 5. Prerender Product Pages (only active products from perfumesData)
+const activePerfumes = perfumes.filter(p => p.is_active !== false);
+activePerfumes.forEach(p => {
+  const priceNum = Number(p.price || 79.9);
+  const priceBr = priceNum.toFixed(2).replace('.', ',');
+  const titleText = p.name.includes('25ml') ? `${p.name} | Snack Store BH` : `${p.name} 25ml - Mini Perfume Importado | Snack Store BH`;
+  const descText = `${p.name} por R$ ${priceBr}. ${p.inspiredBy ? `Inspirado em ${p.inspiredBy}. ` : ''}${p.description || 'Alta fixação e entrega expressa em BH e para todo o Brasil.'}`.slice(0, 158);
+  const fullImg = p.image ? (p.image.startsWith('http') ? p.image : `${SITE_URL}${p.image.startsWith('/') ? '' : '/'}${p.image}`) : `${SITE_URL}/favicon.jpg`;
+  const allImgs = Array.isArray(p.images) && p.images.length > 0
+    ? p.images.map(img => img.startsWith('http') ? img : `${SITE_URL}${img.startsWith('/') ? '' : '/'}${img}`)
+    : [fullImg];
+
   const meta = {
-    title: `${p.name} 25ml - Mini Perfume Importado | Snack Store`,
-    description: `Compre o mini perfume ${p.name} de 25ml. Preço fixo de R$ 79,90, alta fixação e entrega expressa no mesmo dia em BH. Aproveite!`,
+    title: titleText,
+    description: descText,
     url: `/produto/${p.slug}/`,
+    image: fullImg,
     schema: {
       "@context": "https://schema.org/",
       "@type": "Product",
       "name": p.name,
-      "image": `${SITE_URL}${p.image}`,
-      "description": p.description,
+      "image": allImgs,
+      "description": p.description || descText,
       "sku": p.code,
       "brand": {
         "@type": "Brand",
@@ -237,7 +262,8 @@ perfumes.forEach(p => {
         "@type": "Offer",
         "url": `${SITE_URL}/produto/${p.slug}/`,
         "priceCurrency": "BRL",
-        "price": p.price || 79,
+        "price": priceNum.toFixed(2),
+        "priceValidUntil": "2027-12-31",
         "availability": "https://schema.org/InStock",
         "itemCondition": "https://schema.org/NewCondition"
       }
@@ -246,7 +272,7 @@ perfumes.forEach(p => {
 
   writePrerenderedFile(`/produto/${p.slug}`, meta);
 });
-console.log(`Prerendered ${perfumes.length} Product Pages.`);
+console.log(`Prerendered ${activePerfumes.length} Active Product Pages.`);
 
 // 6. Prerender Blog Articles
 blogPosts.forEach(post => {

@@ -57,7 +57,8 @@ const DEFAULT_CATEGORIES = [
   { id: 5, name: 'Masculinos', slug: 'perfumes-masculinos', description: 'Miniaturas masculinas com notas marcantes' },
   { id: 6, name: 'Unissex', slug: 'mini-perfumes-unissex', description: 'Fragrâncias compartilháveis sofisticadas' },
   { id: 7, name: 'Para Presente', slug: 'mini-perfumes-para-presente', description: 'Opções ideais de perfumes para presentear' },
-  { id: 8, name: 'Em BH', slug: 'mini-perfumes-em-bh', description: 'Miniaturas com pronta entrega e frete rápido em BH' }
+  { id: 8, name: 'Em BH', slug: 'mini-perfumes-em-bh', description: 'Miniaturas com pronta entrega e frete rápido em BH' },
+  { id: 9, name: 'Coleção Nova', slug: 'colecao-nova', description: 'Nova coleção autoral com fotos exclusivas, alta fixação e catálogo premium' }
 ];
 
 const DEFAULT_TAGS = [
@@ -68,14 +69,22 @@ const DEFAULT_TAGS = [
   { id: 5, name: 'Importado Original', slug: 'importado-original' },
   { id: 6, name: 'Promoção', slug: 'promocao' },
   { id: 7, name: 'Pronta Entrega', slug: 'pronta-entrega' },
-  { id: 8, name: 'Exclusivo', slug: 'exclusivo' }
+  { id: 8, name: 'Exclusivo', slug: 'exclusivo' },
+  { id: 9, name: 'Coleção Nova', slug: 'colecao-nova' },
+  { id: 10, name: 'Fotos Autorais', slug: 'fotos-autorais' }
 ];
 
-// Seed initial data if not present in localStorage
+const CATALOG_SYNC_VERSION = '2026_v10_atacado_stock_sync';
+
+// Seed initial data if not present or outdated in localStorage
 function initLocalStorage() {
   if (typeof window === 'undefined') return;
 
-  if (!localStorage.getItem(STORAGE_KEYS.PRODUCTS)) {
+  const currentVersion = localStorage.getItem('snack_store_catalog_version');
+  const needsSync = currentVersion !== CATALOG_SYNC_VERSION || !localStorage.getItem(STORAGE_KEYS.PRODUCTS);
+
+  if (needsSync) {
+    localStorage.setItem('snack_store_catalog_version', CATALOG_SYNC_VERSION);
     const seeded = initialPerfumes.map(p => ({
       ...p,
       cost_price: p.cost_price || Math.round(p.price * 0.45 * 100) / 100,
@@ -86,13 +95,7 @@ function initLocalStorage() {
       tags: Array.isArray(p.tags) ? p.tags : []
     }));
     localStorage.setItem(STORAGE_KEYS.PRODUCTS, JSON.stringify(seeded));
-  }
-
-  if (!localStorage.getItem(STORAGE_KEYS.CATEGORIES)) {
     localStorage.setItem(STORAGE_KEYS.CATEGORIES, JSON.stringify(DEFAULT_CATEGORIES));
-  }
-
-  if (!localStorage.getItem(STORAGE_KEYS.TAGS)) {
     localStorage.setItem(STORAGE_KEYS.TAGS, JSON.stringify(DEFAULT_TAGS));
   }
 
@@ -265,7 +268,11 @@ function initLocalStorage() {
 initLocalStorage();
 
 // Helper to fetch with fallback
+let backendOfflineCache = false;
 async function fetchSafe(url, options = {}) {
+  if (backendOfflineCache && (!options.method || options.method === 'GET')) {
+    return null;
+  }
   try {
     const res = await fetch(url, {
       ...options,
@@ -275,7 +282,13 @@ async function fetchSafe(url, options = {}) {
       }
     });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    return await res.json();
+    const data = await res.json();
+    if (data && data.__offlineFallback) {
+      backendOfflineCache = true;
+      return null;
+    }
+    backendOfflineCache = false;
+    return data;
   } catch (err) {
     return null;
   }
@@ -497,16 +510,41 @@ export const apiService = {
 
   getStoredProducts() {
     if (typeof window === 'undefined') return initialPerfumes;
+    const currentVersion = localStorage.getItem('snack_store_catalog_version');
+    if (currentVersion !== CATALOG_SYNC_VERSION) {
+      initLocalStorage();
+      return initialPerfumes;
+    }
     const stored = localStorage.getItem(STORAGE_KEYS.PRODUCTS);
     if (stored) {
       try {
         const parsed = JSON.parse(stored);
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        if (Array.isArray(parsed) && parsed.length >= initialPerfumes.length) return parsed;
+        initLocalStorage();
+        return initialPerfumes;
       } catch (e) {
         return initialPerfumes;
       }
     }
     return initialPerfumes;
+  },
+
+  resetAndSyncCatalog() {
+    if (typeof window === 'undefined') return initialPerfumes;
+    localStorage.setItem('snack_store_catalog_version', CATALOG_SYNC_VERSION);
+    const seeded = initialPerfumes.map(p => ({
+      ...p,
+      cost_price: p.cost_price || Math.round(p.price * 0.45 * 100) / 100,
+      stock: typeof p.stock === 'number' ? p.stock : 10,
+      min_stock: p.min_stock || 5,
+      is_active: p.is_active !== undefined ? p.is_active : true,
+      images: Array.isArray(p.images) && p.images.length > 0 ? p.images : (p.image ? [p.image] : ['/perfumes/200.webp']),
+      tags: Array.isArray(p.tags) ? p.tags : []
+    }));
+    localStorage.setItem(STORAGE_KEYS.PRODUCTS, JSON.stringify(seeded));
+    localStorage.setItem(STORAGE_KEYS.CATEGORIES, JSON.stringify(DEFAULT_CATEGORIES));
+    localStorage.setItem(STORAGE_KEYS.TAGS, JSON.stringify(DEFAULT_TAGS));
+    return seeded;
   },
 
   async getProducts() {

@@ -85,6 +85,13 @@ export function StoreDataProvider({ children }) {
     loadData();
   }, [loadData]);
 
+  const syncFreshCatalog = async () => {
+    const fresh = apiService.resetAndSyncCatalog();
+    setProducts(fresh);
+    await loadData();
+    return fresh;
+  };
+
   // Product management actions
   const addProduct = async (productData) => {
     const created = await apiService.addProduct(productData);
@@ -323,6 +330,7 @@ export function StoreDataProvider({ children }) {
       updateShipmentStatus,
       updateShipmentTracking,
       updateLogisticsSettings,
+      syncFreshCatalog,
       refreshData: loadData
     }}>
       {children}

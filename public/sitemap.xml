@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://snackstorebh.com.br/</loc>
     <changefreq>weekly</changefreq>
@@ -7,6 +7,11 @@
   </url>
   <url>
     <loc>https://snackstorebh.com.br/mini-perfumes-25ml/</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://snackstorebh.com.br/colecao-nova/</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -1801,794 +1806,1062 @@
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://snackstorebh.com.br/produto/lattafa-asad-25ml/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://snackstorebh.com.br/produto/lattafa-yara-25ml/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://snackstorebh.com.br/produto/lattafa-yara-tous-laranja-25ml/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://snackstorebh.com.br/produto/lattafa-yara-moi-branco-25ml/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://snackstorebh.com.br/produto/lattafa-khamrah-25ml/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://snackstorebh.com.br/produto/lattafa-fakhar-rose-25ml/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://snackstorebh.com.br/produto/lattafa-fakhar-black-25ml/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://snackstorebh.com.br/produto/lattafa-fakhar-gold-25ml/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://snackstorebh.com.br/produto/lattafa-amethyst-25ml/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://snackstorebh.com.br/produto/lattafa-oud-for-glory-25ml/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://snackstorebh.com.br/produto/lattafa-sublime-25ml/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://snackstorebh.com.br/produto/lattafa-honor-25ml/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://snackstorebh.com.br/produto/lattafa-emeer-25ml/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://snackstorebh.com.br/produto/lattafa-emaan-25ml/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://snackstorebh.com.br/produto/lattafa-musamam-white-25ml/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://snackstorebh.com.br/produto/lattafa-spectre-ghost-25ml/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://snackstorebh.com.br/produto/lattafa-amber-royal-25ml/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://snackstorebh.com.br/produto/lattafa-amber-rouge-25ml/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://snackstorebh.com.br/produto/armaf-club-de-nuit-intense-25ml/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://snackstorebh.com.br/produto/afnan-9pm-25ml/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://snackstorebh.com.br/produto/lattafa-nebras-25ml/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://snackstorebh.com.br/produto/lattafa-yara-candy-25ml/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://snackstorebh.com.br/produto/lattafa-sakeena-25ml/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://snackstorebh.com.br/produto/carolina-herrera-ch-25ml/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://snackstorebh.com.br/produto/carolina-herrera-ch-men-25ml/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
     <loc>https://snackstorebh.com.br/produto/paco-rabanne-1-million-25ml/</loc>
     <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-005-one-million-paco-rabanne-25ml-edp-01.webp</image:loc>
+      <image:title>Perfume Brand Collection 005 Inspiração One Million 25ml - Mini Perfume Masculino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-005-one-million-paco-rabanne-25ml-edp-02.webp</image:loc>
+      <image:title>Perfume Brand Collection 005 Inspiração One Million 25ml - Mini Perfume Masculino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-005-one-million-paco-rabanne-25ml-edp-03.webp</image:loc>
+      <image:title>Perfume Brand Collection 005 Inspiração One Million 25ml - Mini Perfume Masculino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-005-one-million-paco-rabanne-25ml-edp-04.webp</image:loc>
+      <image:title>Perfume Brand Collection 005 Inspiração One Million 25ml - Mini Perfume Masculino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-005-one-million-paco-rabanne-25ml-edp-05.webp</image:loc>
+      <image:title>Perfume Brand Collection 005 Inspiração One Million 25ml - Mini Perfume Masculino</image:title>
+    </image:image>
   </url>
   <url>
     <loc>https://snackstorebh.com.br/produto/dior-jadore-25ml/</loc>
     <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-007-jadore-dior-25ml-edp-01.webp</image:loc>
+      <image:title>Perfume Brand Collection 007 Inspiração Jadore 25ml - Mini Perfume Feminino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-007-jadore-dior-25ml-edp-02.webp</image:loc>
+      <image:title>Perfume Brand Collection 007 Inspiração Jadore 25ml - Mini Perfume Feminino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-007-jadore-dior-25ml-edp-03.webp</image:loc>
+      <image:title>Perfume Brand Collection 007 Inspiração Jadore 25ml - Mini Perfume Feminino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-007-jadore-dior-25ml-edp-04.webp</image:loc>
+      <image:title>Perfume Brand Collection 007 Inspiração Jadore 25ml - Mini Perfume Feminino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-007-jadore-dior-25ml-edp-05.webp</image:loc>
+      <image:title>Perfume Brand Collection 007 Inspiração Jadore 25ml - Mini Perfume Feminino</image:title>
+    </image:image>
   </url>
   <url>
     <loc>https://snackstorebh.com.br/produto/carolina-herrera-212-vip-men-25ml/</loc>
     <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://snackstorebh.com.br/produto/carolina-herrera-212-vip-25ml/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://snackstorebh.com.br/produto/tom-ford-black-orchid-25ml/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/B005 - 212 VIP Men.webp</image:loc>
+      <image:title>Perfume Brand Collection 008 Inspiração 212 Vip Men 25ml - Mini Perfume Masculino</image:title>
+    </image:image>
   </url>
   <url>
     <loc>https://snackstorebh.com.br/produto/lancome-la-vie-est-belle-25ml/</loc>
     <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-012-la-vie-est-belle-lancome-25ml-edp-01.webp</image:loc>
+      <image:title>Perfume Brand Collection 012 Inspiração La vie 25ml - Mini Perfume Feminino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-012-la-vie-est-belle-lancome-25ml-edp-02.webp</image:loc>
+      <image:title>Perfume Brand Collection 012 Inspiração La vie 25ml - Mini Perfume Feminino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-012-la-vie-est-belle-lancome-25ml-edp-03.webp</image:loc>
+      <image:title>Perfume Brand Collection 012 Inspiração La vie 25ml - Mini Perfume Feminino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-012-la-vie-est-belle-lancome-25ml-edp-04.webp</image:loc>
+      <image:title>Perfume Brand Collection 012 Inspiração La vie 25ml - Mini Perfume Feminino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-012-la-vie-est-belle-lancome-25ml-edp-05.webp</image:loc>
+      <image:title>Perfume Brand Collection 012 Inspiração La vie 25ml - Mini Perfume Feminino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-012-la-vie-est-belle-lancome-25ml-edp-06.webp</image:loc>
+      <image:title>Perfume Brand Collection 012 Inspiração La vie 25ml - Mini Perfume Feminino</image:title>
+    </image:image>
   </url>
   <url>
-    <loc>https://snackstorebh.com.br/produto/dior-miss-dior-blooming-bouquet-25ml/</loc>
+    <loc>https://snackstorebh.com.br/produto/lattafa-yara-25ml/</loc>
     <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-arabe-a002-yara-rosa-lattafa-eau-de-parfum-25ml-edp-01.webp</image:loc>
+      <image:title>Perfume Árabe A002 Yara 25ml - Mini Perfume Feminino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-arabe-a002-yara-rosa-lattafa-eau-de-parfum-25ml-edp-02.webp</image:loc>
+      <image:title>Perfume Árabe A002 Yara 25ml - Mini Perfume Feminino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-arabe-a002-yara-rosa-lattafa-eau-de-parfum-25ml-edp-03.webp</image:loc>
+      <image:title>Perfume Árabe A002 Yara 25ml - Mini Perfume Feminino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-arabe-a002-yara-rosa-lattafa-eau-de-parfum-25ml-edp-04.webp</image:loc>
+      <image:title>Perfume Árabe A002 Yara 25ml - Mini Perfume Feminino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-arabe-a002-yara-rosa-lattafa-eau-de-parfum-25ml-edp-05.webp</image:loc>
+      <image:title>Perfume Árabe A002 Yara 25ml - Mini Perfume Feminino</image:title>
+    </image:image>
   </url>
   <url>
-    <loc>https://snackstorebh.com.br/produto/dior-miss-dior-25ml/</loc>
+    <loc>https://snackstorebh.com.br/produto/brand-collection-017-nina-maca-vermelha-25ml/</loc>
     <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-017-nina-maca-vermelha-nina-ricci-25ml-edp-01.webp</image:loc>
+      <image:title>Perfume Brand Collection 017 Inspiração Nina Ricci Maçã Vermelha 25ml - Mini Perfume Feminino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-017-nina-maca-vermelha-nina-ricci-25ml-edp-02.webp</image:loc>
+      <image:title>Perfume Brand Collection 017 Inspiração Nina Ricci Maçã Vermelha 25ml - Mini Perfume Feminino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-017-nina-maca-vermelha-nina-ricci-25ml-edp-03.webp</image:loc>
+      <image:title>Perfume Brand Collection 017 Inspiração Nina Ricci Maçã Vermelha 25ml - Mini Perfume Feminino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-017-nina-maca-vermelha-nina-ricci-25ml-edp-04.webp</image:loc>
+      <image:title>Perfume Brand Collection 017 Inspiração Nina Ricci Maçã Vermelha 25ml - Mini Perfume Feminino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-017-nina-maca-vermelha-nina-ricci-25ml-edp-05.webp</image:loc>
+      <image:title>Perfume Brand Collection 017 Inspiração Nina Ricci Maçã Vermelha 25ml - Mini Perfume Feminino</image:title>
+    </image:image>
   </url>
   <url>
-    <loc>https://snackstorebh.com.br/produto/nina-ricci-nina-25ml/</loc>
+    <loc>https://snackstorebh.com.br/produto/lattafa-fakhar-rose-25ml/</loc>
     <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-arabe-a006-fakhar-rose-lattafa-25ml-edp-01.webp</image:loc>
+      <image:title>Perfume Árabe A006 Fakhar Rose 25ml - Mini Perfume Feminino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-arabe-a006-fakhar-rose-lattafa-25ml-edp-02.webp</image:loc>
+      <image:title>Perfume Árabe A006 Fakhar Rose 25ml - Mini Perfume Feminino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-arabe-a006-fakhar-rose-lattafa-25ml-edp-03.webp</image:loc>
+      <image:title>Perfume Árabe A006 Fakhar Rose 25ml - Mini Perfume Feminino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-arabe-a006-fakhar-rose-lattafa-25ml-edp-04.webp</image:loc>
+      <image:title>Perfume Árabe A006 Fakhar Rose 25ml - Mini Perfume Feminino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-arabe-a006-fakhar-rose-lattafa-25ml-edp-05.webp</image:loc>
+      <image:title>Perfume Árabe A006 Fakhar Rose 25ml - Mini Perfume Feminino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-arabe-a006-fakhar-rose-lattafa-25ml-edp-06.webp</image:loc>
+      <image:title>Perfume Árabe A006 Fakhar Rose 25ml - Mini Perfume Feminino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-arabe-a006-fakhar-rose-lattafa-25ml-edp-07.webp</image:loc>
+      <image:title>Perfume Árabe A006 Fakhar Rose 25ml - Mini Perfume Feminino</image:title>
+    </image:image>
   </url>
   <url>
-    <loc>https://snackstorebh.com.br/produto/hugo-boss-just-different-25ml/</loc>
+    <loc>https://snackstorebh.com.br/produto/lattafa-fakhar-black-25ml/</loc>
     <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-arabe-a007-fakhar-black-lattafa-ysl-y-edp-25ml-edp-01.webp</image:loc>
+      <image:title>Perfume Árabe A007 Fakhar Black 25ml - Mini Perfume Masculino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-arabe-a007-fakhar-black-lattafa-ysl-y-edp-25ml-edp-02.webp</image:loc>
+      <image:title>Perfume Árabe A007 Fakhar Black 25ml - Mini Perfume Masculino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-arabe-a007-fakhar-black-lattafa-ysl-y-edp-25ml-edp-03.webp</image:loc>
+      <image:title>Perfume Árabe A007 Fakhar Black 25ml - Mini Perfume Masculino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-arabe-a007-fakhar-black-lattafa-ysl-y-edp-25ml-edp-04.webp</image:loc>
+      <image:title>Perfume Árabe A007 Fakhar Black 25ml - Mini Perfume Masculino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-arabe-a007-fakhar-black-lattafa-ysl-y-edp-25ml-edp-05.webp</image:loc>
+      <image:title>Perfume Árabe A007 Fakhar Black 25ml - Mini Perfume Masculino</image:title>
+    </image:image>
   </url>
   <url>
-    <loc>https://snackstorebh.com.br/produto/chanel-coco-25ml/</loc>
+    <loc>https://snackstorebh.com.br/produto/lattafa-fakhar-gold-25ml/</loc>
     <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://snackstorebh.com.br/produto/versace-crystal-noir-25ml/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://snackstorebh.com.br/produto/versace-bright-crystal-25ml/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://snackstorebh.com.br/produto/dior-hypnotic-poison-25ml/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://snackstorebh.com.br/produto/hugo-boss-hugo-verde-25ml/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://snackstorebh.com.br/produto/versace-bright-crystal-absolu-25ml/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://snackstorebh.com.br/produto/chanel-chance-eau-tendre-25ml/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://snackstorebh.com.br/produto/carolina-herrera-212-vip-club-men-25ml/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://snackstorebh.com.br/produto/carolina-herrera-212-vip-club-edition-25ml/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://snackstorebh.com.br/produto/carolina-herrera-212-vip-rose-25ml/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://snackstorebh.com.br/produto/chanel-chance-25ml/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://snackstorebh.com.br/produto/mugler-alien-25ml/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://snackstorebh.com.br/produto/nina-ricci-mademoiselle-25ml/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://snackstorebh.com.br/produto/lancome-midnight-rose-25ml/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://snackstorebh.com.br/produto/carolina-herrera-ch-sublime-25ml/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://snackstorebh.com.br/produto/narciso-rodriguez-for-her-25ml/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://snackstorebh.com.br/produto/dior-addict-25ml/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://snackstorebh.com.br/produto/creed-aventus-25ml/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://snackstorebh.com.br/produto/ysl-black-opium-25ml/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://snackstorebh.com.br/produto/valentino-valentina-25ml/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://snackstorebh.com.br/produto/narciso-rodriguez-for-her-edp-25ml/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://snackstorebh.com.br/produto/dior-addict-2-25ml/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://snackstorebh.com.br/produto/nina-ricci-ricci-ricci-25ml/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://snackstorebh.com.br/produto/giorgio-armani-si-25ml/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://snackstorebh.com.br/produto/elie-saab-le-parfum-25ml/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://snackstorebh.com.br/produto/givenchy-ange-ou-demon-le-secret-25ml/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-arabe-a008-fakhar-gold-lattafa-extrait-1-million-parfum-25ml-edp-01.webp</image:loc>
+      <image:title>Perfume Árabe A008 Fakhar Gold 25ml - Mini Perfume Compartilhável</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-arabe-a008-fakhar-gold-lattafa-extrait-1-million-parfum-25ml-edp-02.webp</image:loc>
+      <image:title>Perfume Árabe A008 Fakhar Gold 25ml - Mini Perfume Compartilhável</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-arabe-a008-fakhar-gold-lattafa-extrait-1-million-parfum-25ml-edp-03.webp</image:loc>
+      <image:title>Perfume Árabe A008 Fakhar Gold 25ml - Mini Perfume Compartilhável</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-arabe-a008-fakhar-gold-lattafa-extrait-1-million-parfum-25ml-edp-04.webp</image:loc>
+      <image:title>Perfume Árabe A008 Fakhar Gold 25ml - Mini Perfume Compartilhável</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-arabe-a008-fakhar-gold-lattafa-extrait-1-million-parfum-25ml-edp-05.webp</image:loc>
+      <image:title>Perfume Árabe A008 Fakhar Gold 25ml - Mini Perfume Compartilhável</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-arabe-a008-fakhar-gold-lattafa-extrait-1-million-parfum-25ml-edp-06.webp</image:loc>
+      <image:title>Perfume Árabe A008 Fakhar Gold 25ml - Mini Perfume Compartilhável</image:title>
+    </image:image>
   </url>
   <url>
     <loc>https://snackstorebh.com.br/produto/jacques-bogart-silver-scent-intense-25ml/</loc>
     <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://snackstorebh.com.br/produto/lancome-tresor-la-nuit-25ml/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-066-silver-scent-intense-jacques-bogart-25ml-edp-01.webp</image:loc>
+      <image:title>Perfume Brand Collection 066 Inspiração Silver Scent Intense 25ml - Mini Perfume Masculino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-066-silver-scent-intense-jacques-bogart-25ml-edp-02.webp</image:loc>
+      <image:title>Perfume Brand Collection 066 Inspiração Silver Scent Intense 25ml - Mini Perfume Masculino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-066-silver-scent-intense-jacques-bogart-25ml-edp-03.webp</image:loc>
+      <image:title>Perfume Brand Collection 066 Inspiração Silver Scent Intense 25ml - Mini Perfume Masculino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-066-silver-scent-intense-jacques-bogart-25ml-edp-04.webp</image:loc>
+      <image:title>Perfume Brand Collection 066 Inspiração Silver Scent Intense 25ml - Mini Perfume Masculino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-066-silver-scent-intense-jacques-bogart-25ml-edp-05.webp</image:loc>
+      <image:title>Perfume Brand Collection 066 Inspiração Silver Scent Intense 25ml - Mini Perfume Masculino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-066-silver-scent-intense-jacques-bogart-25ml-edp-06.webp</image:loc>
+      <image:title>Perfume Brand Collection 066 Inspiração Silver Scent Intense 25ml - Mini Perfume Masculino</image:title>
+    </image:image>
   </url>
   <url>
     <loc>https://snackstorebh.com.br/produto/chanel-bleu-de-chanel-25ml/</loc>
     <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://snackstorebh.com.br/produto/giorgio-armani-si-rose-signature-25ml/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://snackstorebh.com.br/produto/lancome-la-vie-est-belle-intensement-25ml/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://snackstorebh.com.br/produto/carolina-herrera-212-vip-wild-party-25ml/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://snackstorebh.com.br/produto/carolina-herrera-212-vip-men-wild-party-25ml/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://snackstorebh.com.br/produto/dior-fahrenheit-25ml/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://snackstorebh.com.br/produto/montblanc-legend-spirit-25ml/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://snackstorebh.com.br/produto/montblanc-legend-25ml/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://snackstorebh.com.br/produto/dolce-gabbana-pour-femme-25ml/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-070-bleu-de-chanel-25ml-edp-01.webp</image:loc>
+      <image:title>Perfume Brand Collection 070 Inspiração Bleu de Chanel 25ml - Mini Perfume Masculino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-070-bleu-de-chanel-25ml-edp-02.webp</image:loc>
+      <image:title>Perfume Brand Collection 070 Inspiração Bleu de Chanel 25ml - Mini Perfume Masculino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-070-bleu-de-chanel-25ml-edp-03.webp</image:loc>
+      <image:title>Perfume Brand Collection 070 Inspiração Bleu de Chanel 25ml - Mini Perfume Masculino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-070-bleu-de-chanel-25ml-edp-04.webp</image:loc>
+      <image:title>Perfume Brand Collection 070 Inspiração Bleu de Chanel 25ml - Mini Perfume Masculino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-070-bleu-de-chanel-25ml-edp-05.webp</image:loc>
+      <image:title>Perfume Brand Collection 070 Inspiração Bleu de Chanel 25ml - Mini Perfume Masculino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-070-bleu-de-chanel-25ml-edp-06.webp</image:loc>
+      <image:title>Perfume Brand Collection 070 Inspiração Bleu de Chanel 25ml - Mini Perfume Masculino</image:title>
+    </image:image>
   </url>
   <url>
     <loc>https://snackstorebh.com.br/produto/paco-rabanne-olympea-25ml/</loc>
     <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://snackstorebh.com.br/produto/calvin-klein-euphoria-men-25ml/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://snackstorebh.com.br/produto/ysl-mon-paris-25ml/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://snackstorebh.com.br/produto/dolce-gabbana-light-blue-25ml/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://snackstorebh.com.br/produto/valentino-valentina-poudre-25ml/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://snackstorebh.com.br/produto/calvin-klein-euphoria-25ml/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://snackstorebh.com.br/produto/elie-saab-le-parfum-in-white-25ml/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://snackstorebh.com.br/produto/dior-sauvage-25ml/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://snackstorebh.com.br/produto/ysl-la-nuit-de-lhomme-lintense-25ml/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://snackstorebh.com.br/produto/carolina-herrera-212-men-25ml/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://snackstorebh.com.br/produto/viktor-rolf-flowerbomb-25ml/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-087-olympea-classico-paco-rabanne-25ml-edp-01.webp</image:loc>
+      <image:title>Perfume Brand Collection 087 Inspiração Olympéa 25ml - Mini Perfume Feminino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-087-olympea-classico-paco-rabanne-25ml-edp-02.webp</image:loc>
+      <image:title>Perfume Brand Collection 087 Inspiração Olympéa 25ml - Mini Perfume Feminino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-087-olympea-classico-paco-rabanne-25ml-edp-03.webp</image:loc>
+      <image:title>Perfume Brand Collection 087 Inspiração Olympéa 25ml - Mini Perfume Feminino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-087-olympea-classico-paco-rabanne-25ml-edp-04.webp</image:loc>
+      <image:title>Perfume Brand Collection 087 Inspiração Olympéa 25ml - Mini Perfume Feminino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-087-olympea-classico-paco-rabanne-25ml-edp-05.webp</image:loc>
+      <image:title>Perfume Brand Collection 087 Inspiração Olympéa 25ml - Mini Perfume Feminino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-087-olympea-classico-paco-rabanne-25ml-edp-06.webp</image:loc>
+      <image:title>Perfume Brand Collection 087 Inspiração Olympéa 25ml - Mini Perfume Feminino</image:title>
+    </image:image>
   </url>
   <url>
     <loc>https://snackstorebh.com.br/produto/paco-rabanne-lady-million-25ml/</loc>
     <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://snackstorebh.com.br/produto/versace-pour-homme-25ml/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://snackstorebh.com.br/produto/jesus-del-pozo-halloween-25ml/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://snackstorebh.com.br/produto/kenzo-world-25ml/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://snackstorebh.com.br/produto/narciso-rodriguez-fleur-musc-25ml/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://snackstorebh.com.br/produto/guerlain-mon-guerlain-25ml/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://snackstorebh.com.br/produto/miu-miu-leau-bleue-25ml/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-105-lady-million-paco-rabanne-25ml-edp-01.webp</image:loc>
+      <image:title>Perfume Brand Collection 105 Inspiração Lady Million 25ml - Mini Perfume Feminino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-105-lady-million-paco-rabanne-25ml-edp-02.webp</image:loc>
+      <image:title>Perfume Brand Collection 105 Inspiração Lady Million 25ml - Mini Perfume Feminino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-105-lady-million-paco-rabanne-25ml-edp-03.webp</image:loc>
+      <image:title>Perfume Brand Collection 105 Inspiração Lady Million 25ml - Mini Perfume Feminino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-105-lady-million-paco-rabanne-25ml-edp-04.webp</image:loc>
+      <image:title>Perfume Brand Collection 105 Inspiração Lady Million 25ml - Mini Perfume Feminino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-105-lady-million-paco-rabanne-25ml-edp-05.webp</image:loc>
+      <image:title>Perfume Brand Collection 105 Inspiração Lady Million 25ml - Mini Perfume Feminino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-105-lady-million-paco-rabanne-25ml-edp-06.webp</image:loc>
+      <image:title>Perfume Brand Collection 105 Inspiração Lady Million 25ml - Mini Perfume Feminino</image:title>
+    </image:image>
   </url>
   <url>
     <loc>https://snackstorebh.com.br/produto/miu-miu-25ml/</loc>
     <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://snackstorebh.com.br/produto/paco-rabanne-invictus-25ml/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://snackstorebh.com.br/produto/tom-ford-orchid-soleil-25ml/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://snackstorebh.com.br/produto/elie-saab-girl-of-now-25ml/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-115-miu-miu-eau-de-parfum-25ml-edp-01.webp</image:loc>
+      <image:title>Perfume Brand Collection 115 Inspiração Miu Miu 25ml - Mini Perfume Feminino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-115-miu-miu-eau-de-parfum-25ml-edp-02.webp</image:loc>
+      <image:title>Perfume Brand Collection 115 Inspiração Miu Miu 25ml - Mini Perfume Feminino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-115-miu-miu-eau-de-parfum-25ml-edp-03.webp</image:loc>
+      <image:title>Perfume Brand Collection 115 Inspiração Miu Miu 25ml - Mini Perfume Feminino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-115-miu-miu-eau-de-parfum-25ml-edp-04.webp</image:loc>
+      <image:title>Perfume Brand Collection 115 Inspiração Miu Miu 25ml - Mini Perfume Feminino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-115-miu-miu-eau-de-parfum-25ml-edp-05.webp</image:loc>
+      <image:title>Perfume Brand Collection 115 Inspiração Miu Miu 25ml - Mini Perfume Feminino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-115-miu-miu-eau-de-parfum-25ml-edp-06.webp</image:loc>
+      <image:title>Perfume Brand Collection 115 Inspiração Miu Miu 25ml - Mini Perfume Feminino</image:title>
+    </image:image>
   </url>
   <url>
     <loc>https://snackstorebh.com.br/produto/britney-spears-fantasy-25ml/</loc>
     <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://snackstorebh.com.br/produto/issey-miyake-leau-dissey-pour-homme-25ml/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/B072 - Fantasy.webp</image:loc>
+      <image:title>Perfume Brand Collection 132 Inspiração Fantasy 25ml - Mini Perfume Feminino</image:title>
+    </image:image>
   </url>
   <url>
     <loc>https://snackstorebh.com.br/produto/jean-paul-gaultier-scandal-25ml/</loc>
     <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://snackstorebh.com.br/produto/gucci-bloom-25ml/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://snackstorebh.com.br/produto/cacharel-amor-amor-25ml/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://snackstorebh.com.br/produto/ysl-lhomme-25ml/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://snackstorebh.com.br/produto/dior-homme-sport-25ml/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://snackstorebh.com.br/produto/dior-homme-cologne-25ml/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://snackstorebh.com.br/produto/tom-ford-mandarino-di-amalfi-25ml/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://snackstorebh.com.br/produto/creed-royal-oud-25ml/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://snackstorebh.com.br/produto/jean-paul-gaultier-le-male-25ml/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://snackstorebh.com.br/produto/carolina-herrera-212-sexy-men-25ml/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://snackstorebh.com.br/produto/bvlgari-jasmin-noir-25ml/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://snackstorebh.com.br/produto/bvlgari-pour-femme-25ml/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-136-scandal-jean-paul-gaultier-classico-25ml-edp-01.webp</image:loc>
+      <image:title>Perfume Brand Collection 136 Inspiração Scandal Jean Paul 25ml - Mini Perfume Feminino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-136-scandal-jean-paul-gaultier-classico-25ml-edp-02.webp</image:loc>
+      <image:title>Perfume Brand Collection 136 Inspiração Scandal Jean Paul 25ml - Mini Perfume Feminino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-136-scandal-jean-paul-gaultier-classico-25ml-edp-03.webp</image:loc>
+      <image:title>Perfume Brand Collection 136 Inspiração Scandal Jean Paul 25ml - Mini Perfume Feminino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-136-scandal-jean-paul-gaultier-classico-25ml-edp-04.webp</image:loc>
+      <image:title>Perfume Brand Collection 136 Inspiração Scandal Jean Paul 25ml - Mini Perfume Feminino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-136-scandal-jean-paul-gaultier-classico-25ml-edp-05.webp</image:loc>
+      <image:title>Perfume Brand Collection 136 Inspiração Scandal Jean Paul 25ml - Mini Perfume Feminino</image:title>
+    </image:image>
   </url>
   <url>
     <loc>https://snackstorebh.com.br/produto/ysl-libre-25ml/</loc>
     <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-361-libre-yves-saint-laurent-25ml-edp-01.webp</image:loc>
+      <image:title>Perfume Brand Collection 361 Inspiração Libre YSL 25ml - Mini Perfume Feminino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-361-libre-yves-saint-laurent-25ml-edp-02.webp</image:loc>
+      <image:title>Perfume Brand Collection 361 Inspiração Libre YSL 25ml - Mini Perfume Feminino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-361-libre-yves-saint-laurent-25ml-edp-03.webp</image:loc>
+      <image:title>Perfume Brand Collection 361 Inspiração Libre YSL 25ml - Mini Perfume Feminino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-361-libre-yves-saint-laurent-25ml-edp-04.webp</image:loc>
+      <image:title>Perfume Brand Collection 361 Inspiração Libre YSL 25ml - Mini Perfume Feminino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-361-libre-yves-saint-laurent-25ml-edp-05.webp</image:loc>
+      <image:title>Perfume Brand Collection 361 Inspiração Libre YSL 25ml - Mini Perfume Feminino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-361-libre-yves-saint-laurent-25ml-edp-06.webp</image:loc>
+      <image:title>Perfume Brand Collection 361 Inspiração Libre YSL 25ml - Mini Perfume Feminino</image:title>
+    </image:image>
   </url>
   <url>
-    <loc>https://snackstorebh.com.br/produto/bvlgari-aqva-pour-homme-25ml/</loc>
+    <loc>https://snackstorebh.com.br/produto/arabic-a033-yara-tous-25ml/</loc>
     <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://snackstorebh.com.br/produto/versace-dylan-blue-25ml/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://snackstorebh.com.br/produto/jean-paul-gaultier-classique-25ml/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-arabe-a033-yara-tous-lattafa-25ml-edp-01.webp</image:loc>
+      <image:title>Perfume Árabe A033 Yara Tous 25ml - Mini Perfume Feminino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-arabe-a033-yara-tous-lattafa-25ml-edp-02.webp</image:loc>
+      <image:title>Perfume Árabe A033 Yara Tous 25ml - Mini Perfume Feminino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-arabe-a033-yara-tous-lattafa-25ml-edp-03.webp</image:loc>
+      <image:title>Perfume Árabe A033 Yara Tous 25ml - Mini Perfume Feminino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-arabe-a033-yara-tous-lattafa-25ml-edp-04.webp</image:loc>
+      <image:title>Perfume Árabe A033 Yara Tous 25ml - Mini Perfume Feminino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-arabe-a033-yara-tous-lattafa-25ml-edp-05.webp</image:loc>
+      <image:title>Perfume Árabe A033 Yara Tous 25ml - Mini Perfume Feminino</image:title>
+    </image:image>
   </url>
   <url>
     <loc>https://snackstorebh.com.br/produto/azzaro-pour-homme-25ml/</loc>
     <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/B090 - Azzaro Pour Homme.webp</image:loc>
+      <image:title>Perfume Brand Collection 175 Inspiração Azzaro Pour Homme 25ml - Mini Perfume Masculino</image:title>
+    </image:image>
   </url>
   <url>
-    <loc>https://snackstorebh.com.br/produto/paco-rabanne-pure-xs-25ml/</loc>
+    <loc>https://snackstorebh.com.br/produto/arabic-a025-noble-blush-25ml/</loc>
     <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://snackstorebh.com.br/produto/giorgio-armani-si-passione-25ml/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://snackstorebh.com.br/produto/gucci-bloom-acqua-di-fiori-25ml/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://snackstorebh.com.br/produto/jaguar-classic-black-25ml/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://snackstorebh.com.br/produto/giorgio-armani-si-intense-25ml/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://snackstorebh.com.br/produto/elie-saab-le-parfum-intense-25ml/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://snackstorebh.com.br/produto/versace-yellow-diamond-25ml/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://snackstorebh.com.br/produto/gucci-flora-25ml/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://snackstorebh.com.br/produto/mugler-alien-flora-futura-25ml/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://snackstorebh.com.br/produto/giorgio-armani-acqua-di-gio-absolu-25ml/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://snackstorebh.com.br/produto/montblanc-legend-night-25ml/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://snackstorebh.com.br/produto/miu-miu-leau-rose-25ml/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://snackstorebh.com.br/produto/lanvin-eclat-darpege-25ml/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://snackstorebh.com.br/produto/lancome-la-nuit-tresor-a-la-folie-25ml/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://snackstorebh.com.br/produto/narciso-rodriguez-rouge-25ml/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://snackstorebh.com.br/produto/bvlgari-aqva-amara-25ml/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://snackstorebh.com.br/produto/bvlgari-splendida-magnolia-sensuel-25ml/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://snackstorebh.com.br/produto/bvlgari-rose-essentielle-25ml/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://snackstorebh.com.br/produto/paco-rabanne-black-xs-for-her-25ml/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://snackstorebh.com.br/produto/bvlgari-wood-essence-25ml/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://snackstorebh.com.br/produto/giorgio-armani-acqua-di-gio-profumo-25ml/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://snackstorebh.com.br/produto/lacoste-pour-femme-25ml/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://snackstorebh.com.br/produto/chanel-no-5-red-25ml/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://snackstorebh.com.br/produto/jimmy-choo-25ml/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://snackstorebh.com.br/produto/emporio-armani-stronger-with-you-25ml/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://snackstorebh.com.br/produto/giorgio-armani-because-its-you-25ml/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://snackstorebh.com.br/produto/bvlgari-rose-goldea-blossom-delight-25ml/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-arabe-a025-noble-blush-lattafa-25ml-edp-01.webp</image:loc>
+      <image:title>Perfume Árabe A025 Noble Blush 25ml - Mini Perfume Feminino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-arabe-a025-noble-blush-lattafa-25ml-edp-02.webp</image:loc>
+      <image:title>Perfume Árabe A025 Noble Blush 25ml - Mini Perfume Feminino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-arabe-a025-noble-blush-lattafa-25ml-edp-03.webp</image:loc>
+      <image:title>Perfume Árabe A025 Noble Blush 25ml - Mini Perfume Feminino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-arabe-a025-noble-blush-lattafa-25ml-edp-04.webp</image:loc>
+      <image:title>Perfume Árabe A025 Noble Blush 25ml - Mini Perfume Feminino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-arabe-a025-noble-blush-lattafa-25ml-edp-05.webp</image:loc>
+      <image:title>Perfume Árabe A025 Noble Blush 25ml - Mini Perfume Feminino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-arabe-a025-noble-blush-lattafa-25ml-edp-06.webp</image:loc>
+      <image:title>Perfume Árabe A025 Noble Blush 25ml - Mini Perfume Feminino</image:title>
+    </image:image>
   </url>
   <url>
     <loc>https://snackstorebh.com.br/produto/lancome-idole-25ml/</loc>
     <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://snackstorebh.com.br/produto/versace-eros-25ml/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://snackstorebh.com.br/produto/burberry-her-25ml/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://snackstorebh.com.br/produto/azzaro-wanted-girl-25ml/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://snackstorebh.com.br/produto/guerlain-santal-royal-25ml/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://snackstorebh.com.br/produto/lancome-la-vie-est-belle-leclat-25ml/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://snackstorebh.com.br/produto/paco-rabanne-lady-million-prive-25ml/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://snackstorebh.com.br/produto/creed-viking-25ml/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-238-idole-lancome-25ml-edp-01.webp</image:loc>
+      <image:title>Perfume Brand Collection 238 Inspiração Idôle Lancôme 25ml - Mini Perfume Feminino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-238-idole-lancome-25ml-edp-02.webp</image:loc>
+      <image:title>Perfume Brand Collection 238 Inspiração Idôle Lancôme 25ml - Mini Perfume Feminino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-238-idole-lancome-25ml-edp-03.webp</image:loc>
+      <image:title>Perfume Brand Collection 238 Inspiração Idôle Lancôme 25ml - Mini Perfume Feminino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-238-idole-lancome-25ml-edp-04.webp</image:loc>
+      <image:title>Perfume Brand Collection 238 Inspiração Idôle Lancôme 25ml - Mini Perfume Feminino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-238-idole-lancome-25ml-edp-05.webp</image:loc>
+      <image:title>Perfume Brand Collection 238 Inspiração Idôle Lancôme 25ml - Mini Perfume Feminino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-238-idole-lancome-25ml-edp-06.webp</image:loc>
+      <image:title>Perfume Brand Collection 238 Inspiração Idôle Lancôme 25ml - Mini Perfume Feminino</image:title>
+    </image:image>
   </url>
   <url>
     <loc>https://snackstorebh.com.br/produto/gucci-guilty-absolute-pour-femme-25ml/</loc>
     <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-126-good-girl-carolina-herrera-25ml-edp-01.webp</image:loc>
+      <image:title>Perfume Brand Collection 126 Inspiração Good Girl 25ml - Mini Perfume Feminino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-126-good-girl-carolina-herrera-25ml-edp-02.webp</image:loc>
+      <image:title>Perfume Brand Collection 126 Inspiração Good Girl 25ml - Mini Perfume Feminino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-126-good-girl-carolina-herrera-25ml-edp-03.webp</image:loc>
+      <image:title>Perfume Brand Collection 126 Inspiração Good Girl 25ml - Mini Perfume Feminino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-126-good-girl-carolina-herrera-25ml-edp-04.webp</image:loc>
+      <image:title>Perfume Brand Collection 126 Inspiração Good Girl 25ml - Mini Perfume Feminino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-126-good-girl-carolina-herrera-25ml-edp-05.webp</image:loc>
+      <image:title>Perfume Brand Collection 126 Inspiração Good Girl 25ml - Mini Perfume Feminino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-126-good-girl-carolina-herrera-25ml-edp-06.webp</image:loc>
+      <image:title>Perfume Brand Collection 126 Inspiração Good Girl 25ml - Mini Perfume Feminino</image:title>
+    </image:image>
   </url>
   <url>
-    <loc>https://snackstorebh.com.br/produto/gucci-guilty-absolute-25ml/</loc>
+    <loc>https://snackstorebh.com.br/produto/brand-collection-073-poison-girl-25ml/</loc>
     <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-073-poison-girl-christian-dior-25ml-edp-01.webp</image:loc>
+      <image:title>Perfume Brand Collection 073 Inspiração Poison Girl 25ml - Mini Perfume Feminino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-073-poison-girl-christian-dior-25ml-edp-02.webp</image:loc>
+      <image:title>Perfume Brand Collection 073 Inspiração Poison Girl 25ml - Mini Perfume Feminino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-073-poison-girl-christian-dior-25ml-edp-03.webp</image:loc>
+      <image:title>Perfume Brand Collection 073 Inspiração Poison Girl 25ml - Mini Perfume Feminino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-073-poison-girl-christian-dior-25ml-edp-04.webp</image:loc>
+      <image:title>Perfume Brand Collection 073 Inspiração Poison Girl 25ml - Mini Perfume Feminino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-073-poison-girl-christian-dior-25ml-edp-05.webp</image:loc>
+      <image:title>Perfume Brand Collection 073 Inspiração Poison Girl 25ml - Mini Perfume Feminino</image:title>
+    </image:image>
   </url>
   <url>
-    <loc>https://snackstorebh.com.br/produto/lacoste-lhomme-25ml/</loc>
+    <loc>https://snackstorebh.com.br/produto/brand-collection-323-sauvage-elixir-25ml/</loc>
     <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-323b-sauvage-elixir-edicao-especial-dior-25ml-edp-01.webp</image:loc>
+      <image:title>Perfume Brand Collection 323 Inspiração Sauvage Elixir 25ml - Mini Perfume Masculino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-323b-sauvage-elixir-edicao-especial-dior-25ml-edp-02.webp</image:loc>
+      <image:title>Perfume Brand Collection 323 Inspiração Sauvage Elixir 25ml - Mini Perfume Masculino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-323b-sauvage-elixir-edicao-especial-dior-25ml-edp-03.webp</image:loc>
+      <image:title>Perfume Brand Collection 323 Inspiração Sauvage Elixir 25ml - Mini Perfume Masculino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-323b-sauvage-elixir-edicao-especial-dior-25ml-edp-04.webp</image:loc>
+      <image:title>Perfume Brand Collection 323 Inspiração Sauvage Elixir 25ml - Mini Perfume Masculino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-323b-sauvage-elixir-edicao-especial-dior-25ml-edp-05.webp</image:loc>
+      <image:title>Perfume Brand Collection 323 Inspiração Sauvage Elixir 25ml - Mini Perfume Masculino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-323b-sauvage-elixir-edicao-especial-dior-25ml-edp-06.webp</image:loc>
+      <image:title>Perfume Brand Collection 323 Inspiração Sauvage Elixir 25ml - Mini Perfume Masculino</image:title>
+    </image:image>
   </url>
   <url>
-    <loc>https://snackstorebh.com.br/produto/versace-dylan-blue-pour-femme-25ml/</loc>
+    <loc>https://snackstorebh.com.br/produto/brand-collection-205-divine-25ml/</loc>
     <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-205-divine-jean-paul-gaultier-25ml-edp-01.webp</image:loc>
+      <image:title>Perfume Brand Collection 205 Inspiração Divine 25ml - Mini Perfume Feminino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-205-divine-jean-paul-gaultier-25ml-edp-02.webp</image:loc>
+      <image:title>Perfume Brand Collection 205 Inspiração Divine 25ml - Mini Perfume Feminino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-205-divine-jean-paul-gaultier-25ml-edp-03.webp</image:loc>
+      <image:title>Perfume Brand Collection 205 Inspiração Divine 25ml - Mini Perfume Feminino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-205-divine-jean-paul-gaultier-25ml-edp-04.webp</image:loc>
+      <image:title>Perfume Brand Collection 205 Inspiração Divine 25ml - Mini Perfume Feminino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-205-divine-jean-paul-gaultier-25ml-edp-05.webp</image:loc>
+      <image:title>Perfume Brand Collection 205 Inspiração Divine 25ml - Mini Perfume Feminino</image:title>
+    </image:image>
   </url>
   <url>
-    <loc>https://snackstorebh.com.br/produto/diesel-only-the-brave-25ml/</loc>
+    <loc>https://snackstorebh.com.br/produto/brand-collection-402-erba-pura-25ml/</loc>
     <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-402-erba-pura-xerjoff-25ml-edp-01.webp</image:loc>
+      <image:title>Perfume Brand Collection 402 Inspiração Erba Pura 25ml - Mini Perfume Unissex</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-402-erba-pura-xerjoff-25ml-edp-02.webp</image:loc>
+      <image:title>Perfume Brand Collection 402 Inspiração Erba Pura 25ml - Mini Perfume Unissex</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-402-erba-pura-xerjoff-25ml-edp-03.webp</image:loc>
+      <image:title>Perfume Brand Collection 402 Inspiração Erba Pura 25ml - Mini Perfume Unissex</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-402-erba-pura-xerjoff-25ml-edp-04.webp</image:loc>
+      <image:title>Perfume Brand Collection 402 Inspiração Erba Pura 25ml - Mini Perfume Unissex</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-402-erba-pura-xerjoff-25ml-edp-05.webp</image:loc>
+      <image:title>Perfume Brand Collection 402 Inspiração Erba Pura 25ml - Mini Perfume Unissex</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-402-erba-pura-xerjoff-25ml-edp-06.webp</image:loc>
+      <image:title>Perfume Brand Collection 402 Inspiração Erba Pura 25ml - Mini Perfume Unissex</image:title>
+    </image:image>
   </url>
   <url>
-    <loc>https://snackstorebh.com.br/produto/chanel-chance-eau-fraiche-25ml/</loc>
+    <loc>https://snackstorebh.com.br/produto/brand-collection-001-allure-sport-25ml/</loc>
     <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-001-allure-homme-sport-chanel-25ml-edp-01.webp</image:loc>
+      <image:title>Perfume Brand Collection 001 Inspiração Allure Sport 25ml - Mini Perfume Masculino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-001-allure-homme-sport-chanel-25ml-edp-02.webp</image:loc>
+      <image:title>Perfume Brand Collection 001 Inspiração Allure Sport 25ml - Mini Perfume Masculino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-001-allure-homme-sport-chanel-25ml-edp-03.webp</image:loc>
+      <image:title>Perfume Brand Collection 001 Inspiração Allure Sport 25ml - Mini Perfume Masculino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-001-allure-homme-sport-chanel-25ml-edp-04.webp</image:loc>
+      <image:title>Perfume Brand Collection 001 Inspiração Allure Sport 25ml - Mini Perfume Masculino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-001-allure-homme-sport-chanel-25ml-edp-05.webp</image:loc>
+      <image:title>Perfume Brand Collection 001 Inspiração Allure Sport 25ml - Mini Perfume Masculino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-001-allure-homme-sport-chanel-25ml-edp-06.webp</image:loc>
+      <image:title>Perfume Brand Collection 001 Inspiração Allure Sport 25ml - Mini Perfume Masculino</image:title>
+    </image:image>
   </url>
   <url>
-    <loc>https://snackstorebh.com.br/produto/lancome-miracle-25ml/</loc>
+    <loc>https://snackstorebh.com.br/produto/brand-collection-446-scandal-intense-25ml/</loc>
     <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-446-scandal-intense-jean-paul-gaultier-le-parfum-25ml-edp-01.webp</image:loc>
+      <image:title>Perfume Brand Collection 446 Inspiração Scandal Intense 25ml - Mini Perfume Feminino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-446-scandal-intense-jean-paul-gaultier-le-parfum-25ml-edp-02.webp</image:loc>
+      <image:title>Perfume Brand Collection 446 Inspiração Scandal Intense 25ml - Mini Perfume Feminino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-446-scandal-intense-jean-paul-gaultier-le-parfum-25ml-edp-03.webp</image:loc>
+      <image:title>Perfume Brand Collection 446 Inspiração Scandal Intense 25ml - Mini Perfume Feminino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-446-scandal-intense-jean-paul-gaultier-le-parfum-25ml-edp-04.webp</image:loc>
+      <image:title>Perfume Brand Collection 446 Inspiração Scandal Intense 25ml - Mini Perfume Feminino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-446-scandal-intense-jean-paul-gaultier-le-parfum-25ml-edp-05.webp</image:loc>
+      <image:title>Perfume Brand Collection 446 Inspiração Scandal Intense 25ml - Mini Perfume Feminino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-446-scandal-intense-jean-paul-gaultier-le-parfum-25ml-edp-06.webp</image:loc>
+      <image:title>Perfume Brand Collection 446 Inspiração Scandal Intense 25ml - Mini Perfume Feminino</image:title>
+    </image:image>
   </url>
   <url>
-    <loc>https://snackstorebh.com.br/produto/guerlain-aqua-allegoria-rosa-rossa-25ml/</loc>
+    <loc>https://snackstorebh.com.br/produto/brand-collection-296-phantom-25ml/</loc>
     <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-296-phantom-paco-rabanne-legion-25ml-edp-01.webp</image:loc>
+      <image:title>Perfume Brand Collection 296 Inspiração Phantom 25ml - Mini Perfume Masculino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-296-phantom-paco-rabanne-legion-25ml-edp-02.webp</image:loc>
+      <image:title>Perfume Brand Collection 296 Inspiração Phantom 25ml - Mini Perfume Masculino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-296-phantom-paco-rabanne-legion-25ml-edp-03.webp</image:loc>
+      <image:title>Perfume Brand Collection 296 Inspiração Phantom 25ml - Mini Perfume Masculino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-296-phantom-paco-rabanne-legion-25ml-edp-04.webp</image:loc>
+      <image:title>Perfume Brand Collection 296 Inspiração Phantom 25ml - Mini Perfume Masculino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-296-phantom-paco-rabanne-legion-25ml-edp-05.webp</image:loc>
+      <image:title>Perfume Brand Collection 296 Inspiração Phantom 25ml - Mini Perfume Masculino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-296-phantom-paco-rabanne-legion-25ml-edp-06.webp</image:loc>
+      <image:title>Perfume Brand Collection 296 Inspiração Phantom 25ml - Mini Perfume Masculino</image:title>
+    </image:image>
   </url>
   <url>
-    <loc>https://snackstorebh.com.br/produto/mugler-angel-nova-25ml/</loc>
+    <loc>https://snackstorebh.com.br/produto/brand-collection-383-tresor-fleur-de-nuit-25ml/</loc>
     <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-383-la-nuit-tresor-fleur-de-nuit-lancome-25ml-edp-01.webp</image:loc>
+      <image:title>Perfume Brand Collection 383 Inspiração Trésor Fleur de Nuit 25ml - Mini Perfume Feminino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-383-la-nuit-tresor-fleur-de-nuit-lancome-25ml-edp-02.webp</image:loc>
+      <image:title>Perfume Brand Collection 383 Inspiração Trésor Fleur de Nuit 25ml - Mini Perfume Feminino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-383-la-nuit-tresor-fleur-de-nuit-lancome-25ml-edp-03.webp</image:loc>
+      <image:title>Perfume Brand Collection 383 Inspiração Trésor Fleur de Nuit 25ml - Mini Perfume Feminino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-383-la-nuit-tresor-fleur-de-nuit-lancome-25ml-edp-04.webp</image:loc>
+      <image:title>Perfume Brand Collection 383 Inspiração Trésor Fleur de Nuit 25ml - Mini Perfume Feminino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-383-la-nuit-tresor-fleur-de-nuit-lancome-25ml-edp-05.webp</image:loc>
+      <image:title>Perfume Brand Collection 383 Inspiração Trésor Fleur de Nuit 25ml - Mini Perfume Feminino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-383-la-nuit-tresor-fleur-de-nuit-lancome-25ml-edp-06.webp</image:loc>
+      <image:title>Perfume Brand Collection 383 Inspiração Trésor Fleur de Nuit 25ml - Mini Perfume Feminino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-383-la-nuit-tresor-fleur-de-nuit-lancome-25ml-edp-07.webp</image:loc>
+      <image:title>Perfume Brand Collection 383 Inspiração Trésor Fleur de Nuit 25ml - Mini Perfume Feminino</image:title>
+    </image:image>
   </url>
   <url>
-    <loc>https://snackstorebh.com.br/produto/lancome-magnolia-rosae-25ml/</loc>
+    <loc>https://snackstorebh.com.br/produto/brand-collection-069-la-nuit-diamant-25ml/</loc>
     <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-069-la-nuit-tresor-diamant-lancome-25ml-edp-01.webp</image:loc>
+      <image:title>Perfume Brand Collection 069 Inspiração La Nuit Diamant 25ml - Mini Perfume Feminino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-069-la-nuit-tresor-diamant-lancome-25ml-edp-02.webp</image:loc>
+      <image:title>Perfume Brand Collection 069 Inspiração La Nuit Diamant 25ml - Mini Perfume Feminino</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://snackstorebh.com.br/produto/brand-collection-250-the-most-wanted-men-25ml/</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-250-the-most-wanted-azzaro-25ml-edp-01.webp</image:loc>
+      <image:title>Perfume Brand Collection 250 Inspiração The Most Wanted Men 25ml - Mini Perfume Masculino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-250-the-most-wanted-azzaro-25ml-edp-02.webp</image:loc>
+      <image:title>Perfume Brand Collection 250 Inspiração The Most Wanted Men 25ml - Mini Perfume Masculino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-250-the-most-wanted-azzaro-25ml-edp-03.webp</image:loc>
+      <image:title>Perfume Brand Collection 250 Inspiração The Most Wanted Men 25ml - Mini Perfume Masculino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-250-the-most-wanted-azzaro-25ml-edp-04.webp</image:loc>
+      <image:title>Perfume Brand Collection 250 Inspiração The Most Wanted Men 25ml - Mini Perfume Masculino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-250-the-most-wanted-azzaro-25ml-edp-05.webp</image:loc>
+      <image:title>Perfume Brand Collection 250 Inspiração The Most Wanted Men 25ml - Mini Perfume Masculino</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://snackstorebh.com.br/produto/brand-collection-445-paradoxe-25ml/</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-445-paradoxe-prada-25ml-edp-01.webp</image:loc>
+      <image:title>Perfume Brand Collection 445 Inspiração Paradoxe 25ml - Mini Perfume Feminino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-445-paradoxe-prada-25ml-edp-02.webp</image:loc>
+      <image:title>Perfume Brand Collection 445 Inspiração Paradoxe 25ml - Mini Perfume Feminino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-445-paradoxe-prada-25ml-edp-03.webp</image:loc>
+      <image:title>Perfume Brand Collection 445 Inspiração Paradoxe 25ml - Mini Perfume Feminino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-445-paradoxe-prada-25ml-edp-04.webp</image:loc>
+      <image:title>Perfume Brand Collection 445 Inspiração Paradoxe 25ml - Mini Perfume Feminino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-445-paradoxe-prada-25ml-edp-05.webp</image:loc>
+      <image:title>Perfume Brand Collection 445 Inspiração Paradoxe 25ml - Mini Perfume Feminino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-445-paradoxe-prada-25ml-edp-06.webp</image:loc>
+      <image:title>Perfume Brand Collection 445 Inspiração Paradoxe 25ml - Mini Perfume Feminino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-445-paradoxe-prada-25ml-edp-07.webp</image:loc>
+      <image:title>Perfume Brand Collection 445 Inspiração Paradoxe 25ml - Mini Perfume Feminino</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://snackstorebh.com.br/produto/brand-collection-028-hugo-boss-bottled-25ml/</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-028-hugo-boss-bottled-25ml-edp-01.webp</image:loc>
+      <image:title>Perfume Brand Collection 028 Inspiração Hugo Boss Bottled 25ml - Mini Perfume Masculino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-028-hugo-boss-bottled-25ml-edp-02.webp</image:loc>
+      <image:title>Perfume Brand Collection 028 Inspiração Hugo Boss Bottled 25ml - Mini Perfume Masculino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-028-hugo-boss-bottled-25ml-edp-03.webp</image:loc>
+      <image:title>Perfume Brand Collection 028 Inspiração Hugo Boss Bottled 25ml - Mini Perfume Masculino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-028-hugo-boss-bottled-25ml-edp-04.webp</image:loc>
+      <image:title>Perfume Brand Collection 028 Inspiração Hugo Boss Bottled 25ml - Mini Perfume Masculino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-028-hugo-boss-bottled-25ml-edp-05.webp</image:loc>
+      <image:title>Perfume Brand Collection 028 Inspiração Hugo Boss Bottled 25ml - Mini Perfume Masculino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-028-hugo-boss-bottled-25ml-edp-06.webp</image:loc>
+      <image:title>Perfume Brand Collection 028 Inspiração Hugo Boss Bottled 25ml - Mini Perfume Masculino</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://snackstorebh.com.br/produto/brand-collection-336-my-way-floral-25ml/</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-336-my-way-floral-giorgio-armani-25ml-edp-01.webp</image:loc>
+      <image:title>Perfume Brand Collection 336 Inspiração My Way Floral 25ml - Mini Perfume Feminino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-336-my-way-floral-giorgio-armani-25ml-edp-02.webp</image:loc>
+      <image:title>Perfume Brand Collection 336 Inspiração My Way Floral 25ml - Mini Perfume Feminino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-336-my-way-floral-giorgio-armani-25ml-edp-03.webp</image:loc>
+      <image:title>Perfume Brand Collection 336 Inspiração My Way Floral 25ml - Mini Perfume Feminino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-336-my-way-floral-giorgio-armani-25ml-edp-04.webp</image:loc>
+      <image:title>Perfume Brand Collection 336 Inspiração My Way Floral 25ml - Mini Perfume Feminino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-336-my-way-floral-giorgio-armani-25ml-edp-05.webp</image:loc>
+      <image:title>Perfume Brand Collection 336 Inspiração My Way Floral 25ml - Mini Perfume Feminino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-336-my-way-floral-giorgio-armani-25ml-edp-06.webp</image:loc>
+      <image:title>Perfume Brand Collection 336 Inspiração My Way Floral 25ml - Mini Perfume Feminino</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://snackstorebh.com.br/produto/brand-collection-188-my-way-classico-25ml/</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-188-my-way-giorgio-armani-25ml-edp-01.webp</image:loc>
+      <image:title>Perfume Brand Collection 188 Inspiração My Way Clássico 25ml - Mini Perfume Feminino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-188-my-way-giorgio-armani-25ml-edp-02.webp</image:loc>
+      <image:title>Perfume Brand Collection 188 Inspiração My Way Clássico 25ml - Mini Perfume Feminino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-188-my-way-giorgio-armani-25ml-edp-03.webp</image:loc>
+      <image:title>Perfume Brand Collection 188 Inspiração My Way Clássico 25ml - Mini Perfume Feminino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-188-my-way-giorgio-armani-25ml-edp-04.webp</image:loc>
+      <image:title>Perfume Brand Collection 188 Inspiração My Way Clássico 25ml - Mini Perfume Feminino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-188-my-way-giorgio-armani-25ml-edp-05.webp</image:loc>
+      <image:title>Perfume Brand Collection 188 Inspiração My Way Clássico 25ml - Mini Perfume Feminino</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://snackstorebh.com.br/produto/brand-collection-387-the-most-wanted-parfum-25ml/</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-387-the-most-wanted-azzaro-parfum-25ml-edp-01.webp</image:loc>
+      <image:title>Perfume Brand Collection 387 Inspiração The Most Wanted Parfum 25ml - Mini Perfume Masculino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-387-the-most-wanted-azzaro-parfum-25ml-edp-02.webp</image:loc>
+      <image:title>Perfume Brand Collection 387 Inspiração The Most Wanted Parfum 25ml - Mini Perfume Masculino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-387-the-most-wanted-azzaro-parfum-25ml-edp-03.webp</image:loc>
+      <image:title>Perfume Brand Collection 387 Inspiração The Most Wanted Parfum 25ml - Mini Perfume Masculino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-387-the-most-wanted-azzaro-parfum-25ml-edp-04.webp</image:loc>
+      <image:title>Perfume Brand Collection 387 Inspiração The Most Wanted Parfum 25ml - Mini Perfume Masculino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-387-the-most-wanted-azzaro-parfum-25ml-edp-05.webp</image:loc>
+      <image:title>Perfume Brand Collection 387 Inspiração The Most Wanted Parfum 25ml - Mini Perfume Masculino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-387-the-most-wanted-azzaro-parfum-25ml-edp-06.webp</image:loc>
+      <image:title>Perfume Brand Collection 387 Inspiração The Most Wanted Parfum 25ml - Mini Perfume Masculino</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://snackstorebh.com.br/produto/brand-collection-021-coco-mademoiselle-25ml/</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/brandcollection-021-channel-coco-mademoiselle-chanel-feminino-01.webp</image:loc>
+      <image:title>Perfume Brand Collection 021 Inspiração Coco Mademoiselle 25ml - Mini Perfume Feminino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/brandcollection-021-channel-coco-mademoiselle-chanel-feminino-02.webp</image:loc>
+      <image:title>Perfume Brand Collection 021 Inspiração Coco Mademoiselle 25ml - Mini Perfume Feminino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/brandcollection-021-channel-coco-mademoiselle-chanel-feminino-03.webp</image:loc>
+      <image:title>Perfume Brand Collection 021 Inspiração Coco Mademoiselle 25ml - Mini Perfume Feminino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/brandcollection-021-channel-coco-mademoiselle-chanel-feminino-04.webp</image:loc>
+      <image:title>Perfume Brand Collection 021 Inspiração Coco Mademoiselle 25ml - Mini Perfume Feminino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/brandcollection-021-channel-coco-mademoiselle-chanel-feminino-05.webp</image:loc>
+      <image:title>Perfume Brand Collection 021 Inspiração Coco Mademoiselle 25ml - Mini Perfume Feminino</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://snackstorebh.com.br/produto/brand-collection-477-good-girl-blush-dazzling-25ml/</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-477-good-girl-blush-carolina-herrera-dazzling-garden-25ml-edp-01.webp</image:loc>
+      <image:title>Perfume Brand Collection 477 Inspiração Good Girl Blush / Dazzling 25ml - Mini Perfume Feminino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-477-good-girl-blush-carolina-herrera-dazzling-garden-25ml-edp-02.webp</image:loc>
+      <image:title>Perfume Brand Collection 477 Inspiração Good Girl Blush / Dazzling 25ml - Mini Perfume Feminino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-477-good-girl-blush-carolina-herrera-dazzling-garden-25ml-edp-03.webp</image:loc>
+      <image:title>Perfume Brand Collection 477 Inspiração Good Girl Blush / Dazzling 25ml - Mini Perfume Feminino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-477-good-girl-blush-carolina-herrera-dazzling-garden-25ml-edp-04.webp</image:loc>
+      <image:title>Perfume Brand Collection 477 Inspiração Good Girl Blush / Dazzling 25ml - Mini Perfume Feminino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-477-good-girl-blush-carolina-herrera-dazzling-garden-25ml-edp-05.webp</image:loc>
+      <image:title>Perfume Brand Collection 477 Inspiração Good Girl Blush / Dazzling 25ml - Mini Perfume Feminino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-477-good-girl-blush-carolina-herrera-dazzling-garden-25ml-edp-06.webp</image:loc>
+      <image:title>Perfume Brand Collection 477 Inspiração Good Girl Blush / Dazzling 25ml - Mini Perfume Feminino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-477-good-girl-blush-carolina-herrera-dazzling-garden-25ml-edp-07.webp</image:loc>
+      <image:title>Perfume Brand Collection 477 Inspiração Good Girl Blush / Dazzling 25ml - Mini Perfume Feminino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-477-good-girl-blush-carolina-herrera-dazzling-garden-25ml-edp-08.webp</image:loc>
+      <image:title>Perfume Brand Collection 477 Inspiração Good Girl Blush / Dazzling 25ml - Mini Perfume Feminino</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/colecao-nova/perfume-brand-collection-477-good-girl-blush-carolina-herrera-dazzling-garden-25ml-edp-09.webp</image:loc>
+      <image:title>Perfume Brand Collection 477 Inspiração Good Girl Blush / Dazzling 25ml - Mini Perfume Feminino</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://snackstorebh.com.br/produto/brand-collection-151-delina-25ml/</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/brand-collection-151-delina-25ml.webp</image:loc>
+      <image:title>Perfume Brand Collection 151 Inspiração Delina 25ml - Mini Perfume Feminino</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://snackstorebh.com.br/produto/brand-collection-215-club-de-nuit-intense-man-25ml/</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/brand-collection-215-club-de-nuit-intense-man-25ml.webp</image:loc>
+      <image:title>Perfume Brand Collection 215 Inspiração Club de Nuit Intense Man 25ml - Mini Perfume Masculino</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://snackstorebh.com.br/produto/brand-collection-321-scandal-pour-homme-25ml/</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://snackstorebh.com.br/perfumes/brand-collection-321-scandal-pour-homme-25ml.webp</image:loc>
+      <image:title>Perfume Brand Collection 321 Inspiração Scandal Pour Homme 25ml - Mini Perfume Masculino</image:title>
+    </image:image>
   </url>
   <url>
     <loc>https://snackstorebh.com.br/blog/brand-collection-e-original/</loc>

@@ -12,11 +12,30 @@ export default function Home({ perfumes, addToCart }) {
   const [recentBuyer, setRecentBuyer] = useState(null);
   const [activeCollection, setActiveCollection] = useState('todos');
   const [activeBrand, setActiveBrand] = useState(null);
-  const [favoriteCodes, setFavoriteCodes] = useState([]); // Dynamic wishlist array
+  // Persisted Wishlist in localStorage
+  const [favoriteCodes, setFavoriteCodes] = useState(() => {
+    try {
+      const saved = localStorage.getItem('snack_store_favorites');
+      return saved ? JSON.parse(saved) : [];
+    } catch (e) {
+      return [];
+    }
+  });
+
+  const toggleFavorite = (code, e) => {
+    e.stopPropagation();
+    setFavoriteCodes(prev => {
+      const updated = prev.includes(code) ? prev.filter(c => c !== code) : [...prev, code];
+      try {
+        localStorage.setItem('snack_store_favorites', JSON.stringify(updated));
+      } catch (err) {}
+      return updated;
+    });
+  };
 
   const names = ['Ana Silva', 'Marcos Souza', 'Mariana Costa', 'Gabriel Santos', 'Juliana Rezende', 'Thiago Moreira'];
   const cities = ['Savassi, BH', 'Lourdes, BH', 'Buritis, BH', 'Belvedere, BH', 'Sion, BH', 'Pampulha, BH'];
-  const perfumesList = perfumes.map(p => p.name);
+  const perfumesList = (perfumes || []).map(p => p.name);
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -31,19 +50,26 @@ export default function Home({ perfumes, addToCart }) {
   }, []);
 
   const isBrand = p => p.categorySlugs && p.categorySlugs.includes('brand-collection');
-  const isArabic = p => p.categorySlugs && p.categorySlugs.includes('arabic-collection');
+  const isArabic = p => p.categorySlugs && (p.categorySlugs.includes('arabic-collection') || p.categorySlugs.includes('perfumes-arabes'));
+  const isColecaoNova = p => (p.categorySlugs && p.categorySlugs.includes('colecao-nova')) || (p.tags && p.tags.includes('Coleção Nova'));
 
-  const brandPerfumes = perfumes.filter(isBrand);
-  const arabicPerfumes = perfumes.filter(isArabic);
+  const brandPerfumes = (perfumes || []).filter(isBrand);
+  const arabicPerfumes = (perfumes || []).filter(isArabic);
   const allBrands = [...new Set(brandPerfumes.map(p => p.brand))].sort((a, b) => a.localeCompare(b));
-  const bestSellers = [...brandPerfumes.slice(0, 8), ...arabicPerfumes.slice(0, 4)];
+
+  // Listas dedicadas sem repetição na Home: Masculinos e Femininos
+  const masculineGrid = (perfumes || []).filter(p => p.gender === 'Masculino').slice(0, 8);
+  const feminineGrid = (perfumes || []).filter(p => p.gender === 'Feminino').slice(0, 8);
+  const shownInGenderGrids = new Set([...masculineGrid.map(p => p.code), ...feminineGrid.map(p => p.code)]);
+  const remainingCatalog = (perfumes || []).filter(p => !shownInGenderGrids.has(p.code));
 
   const selectCollection = (c) => {
     setActiveCollection(c);
-    if (c === 'arabic') setActiveBrand(null);
+    if (c === 'arabic' || c === 'colecao-nova') setActiveBrand(null);
   };
 
-  const visiblePerfumes = perfumes.filter(p => {
+  const visiblePerfumes = (activeCollection === 'todos' && !activeBrand ? remainingCatalog : (perfumes || [])).filter(p => {
+    if (activeCollection === 'colecao-nova' && !isColecaoNova(p)) return false;
     if (activeCollection === 'brand' && !isBrand(p)) return false;
     if (activeCollection === 'arabic' && !isArabic(p)) return false;
     if (activeBrand && p.brand !== activeBrand) return false;
@@ -64,7 +90,6 @@ export default function Home({ perfumes, addToCart }) {
     if (vitrineRef.current) vitrineRef.current.scrollBy({ left: offset, behavior: 'smooth' });
   };
 
-  // Programmatic scroll helper to target a selector
   const scrollToSection = (id) => {
     const el = document.getElementById(id);
     if (el) {
@@ -72,13 +97,278 @@ export default function Home({ perfumes, addToCart }) {
     }
   };
 
-  const toggleFavorite = (code, e) => {
-    e.stopPropagation();
-    if (favoriteCodes.includes(code)) {
-      setFavoriteCodes(favoriteCodes.filter(c => c !== code));
-    } else {
-      setFavoriteCodes([...favoriteCodes, code]);
-    }
+  const getWhatsAppOrderUrl = (perfume) => {
+    const text = `Olá! Gostaria de pedir o perfume ${perfume.name} (cód. ${perfume.code || ''}) que vi na Snack Store BH.`;
+    return `https://wa.me/5531983058862?text=${encodeURIComponent(text)}`;
+  };
+
+  const renderProductCard = (perfume, isFeatured = false) => {
+    const isOut = (perfume.stock !== undefined && perfume.stock <= 0) || perfume.is_active === false;
+    const retailVal = parseFloat(perfume.price) || 79.90;
+    const wholesaleVal = perfume.wholesale_price !== undefined ? parseFloat(perfume.wholesale_price) : Math.round((retailVal * 0.72) * 10) / 10;
+    const activePrice = isReseller ? wholesaleVal : retailVal;
+    const priceFormatted = activePrice.toFixed(2).replace('.', ',');
+    const retailFormatted = retailVal.toFixed(2).replace('.', ',');
+    const isFav = favoriteCodes.includes(perfume.code);
+    const isAutoral = perfume.tags?.includes('Coleção Nova') || (perfume.image && perfume.image.includes('colecao-nova'));
+    const installmentVal = (activePrice / 3).toFixed(2).replace('.', ',');
+
+    return (
+      <div
+        key={`card-${perfume.code}`}
+        className="product-card"
+        onClick={() => navigate(`/produto/${perfume.slug}`)}
+        style={{
+          position: 'relative',
+          backgroundColor: '#ffffff',
+          border: '1px solid rgba(41, 69, 31, 0.12)',
+          borderRadius: '20px',
+          padding: '12px',
+          display: 'flex',
+          flexDirection: 'column',
+          boxShadow: '0 4px 18px rgba(23, 43, 20, 0.05)',
+          cursor: 'pointer',
+          height: '100%',
+          boxSizing: 'border-box',
+          opacity: isOut ? 0.85 : 1,
+          transition: 'transform 0.3s ease, box-shadow 0.3s ease'
+        }}
+      >
+        <div
+          className="product-card-image-container"
+          style={{
+            position: 'relative',
+            width: '100%',
+            height: '275px',
+            background: 'radial-gradient(circle at 50% 35%, #ffffff 0%, #f6f3ed 100%)',
+            borderRadius: '14px',
+            overflow: 'hidden',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: '12px 10px 16px 10px',
+            boxSizing: 'border-box'
+          }}
+        >
+          <img
+            src={perfume.image}
+            alt={perfume.name}
+            loading="lazy"
+            onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = '/perfumes/200.webp'; }}
+            style={{
+              width: '100%',
+              height: '100%',
+              objectFit: 'contain',
+              objectPosition: 'center bottom',
+              filter: isOut ? 'grayscale(35%)' : 'none',
+              display: 'block'
+            }}
+          />
+
+          {isFeatured ? (
+            <span
+              className="product-card-badge"
+              style={{
+                position: 'absolute',
+                top: '12px',
+                left: '12px',
+                zIndex: 5,
+                fontSize: '10px',
+                fontWeight: '700',
+                textTransform: 'uppercase',
+                letterSpacing: '0.8px',
+                padding: '4px 10px',
+                borderRadius: '999px',
+                background: 'rgba(23, 43, 20, 0.9)',
+                color: '#f5f1e8',
+                border: '1px solid rgba(196, 161, 90, 0.35)'
+              }}
+            >
+              Top Vendas
+            </span>
+          ) : (
+            <span
+              className="product-card-badge"
+              style={{
+                position: 'absolute',
+                top: '12px',
+                left: '12px',
+                zIndex: 5,
+                fontSize: '10px',
+                fontWeight: '700',
+                textTransform: 'uppercase',
+                letterSpacing: '0.8px',
+                padding: '4px 10px',
+                borderRadius: '999px',
+                background: 'rgba(23, 43, 20, 0.9)',
+                color: '#f5f1e8',
+                border: '1px solid rgba(196, 161, 90, 0.35)'
+              }}
+            >
+              {perfume.gender || '25ml'}
+            </span>
+          )}
+
+          {isOut && (
+            <span style={{ position: 'absolute', top: '12px', right: '54px', backgroundColor: '#ef4444', color: '#fff', fontSize: '9px', fontWeight: '800', padding: '3px 8px', borderRadius: '4px', textTransform: 'uppercase', letterSpacing: '0.5px', zIndex: 6 }}>
+              Esgotado
+            </span>
+          )}
+
+          <span
+            className="product-card-volume-pill"
+            style={{
+              position: 'absolute',
+              bottom: '10px',
+              left: '10px',
+              zIndex: 5,
+              fontSize: '9px',
+              fontWeight: '700',
+              letterSpacing: '0.5px',
+              padding: '3px 8px',
+              borderRadius: '6px',
+              background: 'rgba(255, 255, 255, 0.94)',
+              color: '#172b14',
+              border: '1px solid rgba(41, 69, 31, 0.12)',
+              boxShadow: '0 2px 6px rgba(0,0,0,0.06)'
+            }}
+          >
+            25ml • Pronta Entrega
+          </span>
+
+          {/* BOTÃO DE FAVORITOS COM CSS COMPLETO E FEEDBACK VISUAL */}
+          <button
+            className={`product-card-fav-btn ${isFav ? 'active' : ''}`}
+            onClick={(e) => toggleFavorite(perfume.code, e)}
+            aria-label={isFav ? "Remover dos favoritos" : "Salvar nos favoritos"}
+            title={isFav ? "Salvo nos favoritos" : "Favoritar este perfume"}
+            style={{
+              position: 'absolute',
+              top: '12px',
+              right: '12px',
+              width: '38px',
+              height: '38px',
+              borderRadius: '50%',
+              backgroundColor: isFav ? '#FFF1F2' : 'rgba(255, 255, 255, 0.95)',
+              border: isFav ? '1.5px solid #E11D48' : '1px solid rgba(0, 0, 0, 0.12)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              cursor: 'pointer',
+              zIndex: 10,
+              boxShadow: isFav ? '0 4px 14px rgba(225, 29, 72, 0.35)' : '0 4px 12px rgba(0, 0, 0, 0.08)',
+              transition: 'all 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275)',
+              padding: 0
+            }}
+          >
+            <Heart
+              size={18}
+              fill={isFav ? '#E11D48' : 'none'}
+              stroke={isFav ? '#E11D48' : '#4B5563'}
+              strokeWidth={isFav ? 0 : 2}
+            />
+          </button>
+        </div>
+
+        <div style={{ padding: '12px 2px 0 2px', display: 'flex', flexDirection: 'column', flex: 1 }}>
+          <span style={{ fontSize: '10px', color: 'var(--snack-gold)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '1.2px', marginBottom: '4px' }}>
+            {perfume.brand || 'Brand Collection'}
+          </span>
+          <h3 style={{ fontSize: '13.5px', fontWeight: '700', color: 'var(--snack-green-dark)', lineHeight: '1.35', margin: '0 0 6px 0', minHeight: '38px', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+            {perfume.name}
+          </h3>
+
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '11px', color: 'var(--snack-muted)', marginBottom: '8px' }}>
+            <span>{perfume.gender} • Miniatura 25ml</span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '3px', color: '#f59e0b', fontSize: '11px', fontWeight: '600' }}>
+              <Star size={11} fill="#f59e0b" stroke="#f59e0b" />
+              <span>4.9</span>
+            </div>
+          </div>
+
+          <div style={{ marginTop: 'auto', marginBottom: '12px', paddingTop: '8px', borderTop: '1px solid rgba(41, 69, 31, 0.08)' }}>
+            <div style={{ display: 'flex', alignItems: 'baseline', gap: '6px' }}>
+              {isReseller ? (
+                <>
+                  <span style={{ fontSize: '11px', color: 'var(--snack-muted)', textDecoration: 'line-through' }}>R$ {retailFormatted}</span>
+                  <span style={{ fontSize: '17px', fontWeight: '800', color: '#7c3aed' }}>R$ {priceFormatted}</span>
+                  <span style={{ fontSize: '8px', fontWeight: '800', backgroundColor: '#f3e8ff', color: '#6b21a8', padding: '2px 5px', borderRadius: '4px', textTransform: 'uppercase' }}>Atacado</span>
+                </>
+              ) : (
+                <>
+                  <span style={{ fontSize: '11px', color: 'var(--snack-muted)', textDecoration: 'line-through' }}>R$ 119,90</span>
+                  <span style={{ fontSize: '17px', fontWeight: '800', color: isOut ? '#9ca3af' : 'var(--snack-green-dark)' }}>R$ {priceFormatted}</span>
+                </>
+              )}
+            </div>
+            <div style={{ fontSize: '10.5px', color: 'var(--snack-muted)', marginTop: '2px' }}>
+              3x de R$ {installmentVal} sem juros
+            </div>
+          </div>
+
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr auto', gap: '8px', alignItems: 'center' }}>
+            <button
+              className="product-card-buy-btn"
+              onClick={(e) => {
+                e.stopPropagation();
+                if (!isOut) addToCart({ ...perfume, price: activePrice });
+              }}
+              disabled={isOut}
+              style={{
+                width: '100%',
+                backgroundColor: isOut ? '#e5e7eb' : 'var(--snack-green-dark)',
+                color: isOut ? '#9ca3af' : 'var(--snack-cream)',
+                border: 'none',
+                padding: '10px 14px',
+                borderRadius: '999px',
+                cursor: isOut ? 'not-allowed' : 'pointer',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '6px',
+                fontSize: '11px',
+                fontWeight: '700',
+                textTransform: 'uppercase',
+                letterSpacing: '0.8px',
+                transition: 'all 0.2s ease'
+              }}
+              onMouseEnter={(e) => { if (!isOut) e.currentTarget.style.backgroundColor = 'var(--snack-green)'; }}
+              onMouseLeave={(e) => { if (!isOut) e.currentTarget.style.backgroundColor = 'var(--snack-green-dark)'; }}
+            >
+              <ShoppingBag size={14} /> {isOut ? 'Esgotado' : 'Comprar'}
+            </button>
+
+            <a
+              href={getWhatsAppOrderUrl(perfume)}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={(e) => e.stopPropagation()}
+              className="product-card-whatsapp-btn"
+              title="Pedir direto no WhatsApp"
+              aria-label="Pedir direto no WhatsApp"
+              style={{
+                width: '38px',
+                height: '38px',
+                borderRadius: '50%',
+                backgroundColor: '#25D366',
+                color: '#ffffff',
+                border: 'none',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                cursor: 'pointer',
+                flexShrink: 0,
+                transition: 'all 0.2s ease',
+                boxShadow: '0 2px 8px rgba(37, 211, 102, 0.35)',
+                textDecoration: 'none'
+              }}
+            >
+              <MessageCircle size={18} />
+            </a>
+          </div>
+        </div>
+      </div>
+    );
   };
 
   const brandPill = (active) => ({
@@ -499,111 +789,51 @@ export default function Home({ perfumes, addToCart }) {
       </section>
 
 
-      {/* 7. MAIS VENDIDOS SECTION */}
-      <section style={{ padding: '80px 24px', backgroundColor: 'var(--snack-paper)' }}>
-        <div style={{ maxWidth: '1200px', margin: '0 auto' }}>
-
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', borderBottom: '1px solid var(--snack-border)', paddingBottom: '20px', marginBottom: '36px', gap: '16px', flexWrap: 'wrap' }}>
+      {/* 7. GRADE MASCULINOS SECTION */}
+      <section className="home-section-pad" style={{ padding: '72px 24px', backgroundColor: 'var(--snack-paper)' }}>
+        <div style={{ maxWidth: '1240px', margin: '0 auto' }}>
+          <div className="home-section-header">
             <div>
-              <span className="editorial-eyebrow">Os Queridinhos da Semana</span>
-              <h2 className="editorial-title" style={{ fontSize: 'clamp(30px, 3.5vw, 44px)' }}>
-                DIFÍCIL É ESCOLHER <span className="italic">só um.</span>
+              <span className="editorial-eyebrow">Para Ele • Seleção 25ml</span>
+              <h2 className="editorial-title" style={{ fontSize: 'clamp(28px, 3.2vw, 40px)' }}>
+                Perfumes Masculinos <span className="italic">em destaque.</span>
               </h2>
-              <p className="editorial-subtitle" style={{ marginTop: '8px' }}>
-                Descubra as miniaturas que estão conquistando mais espaço nas bolsas e coleções.
+              <p className="editorial-subtitle" style={{ marginTop: '6px' }}>
+                Fragrâncias amadeiradas, especiadas e marcantes com alta fixação.
               </p>
             </div>
-            <div style={{ display: 'flex', gap: '8px' }}>
-              <button onClick={() => scrollBrands(-320)} style={paginationBtn} aria-label="Marcas anteriores">←</button>
-              <button onClick={() => scrollBrands(320)} style={paginationBtn} aria-label="Próximas marcas">→</button>
-            </div>
+            <Link to="/perfumes-masculinos/" className="home-view-all-btn">
+              Ver todos os Masculinos →
+            </Link>
           </div>
 
-          <ScrollCarousel pageSize={5}>
-            {bestSellers.map(perfume => {
-              const isOut = (perfume.stock !== undefined && perfume.stock <= 0) || perfume.is_active === false;
-              const retailVal = parseFloat(perfume.price) || 79.90;
-              const wholesaleVal = perfume.wholesale_price !== undefined ? parseFloat(perfume.wholesale_price) : Math.round((retailVal * 0.72) * 10) / 10;
-              const activePrice = isReseller ? wholesaleVal : retailVal;
-              const priceFormatted = activePrice.toFixed(2).replace('.', ',');
-              const retailFormatted = retailVal.toFixed(2).replace('.', ',');
-              const wholesaleFormatted = wholesaleVal.toFixed(2).replace('.', ',');
+          <div className="home-product-grid">
+            {masculineGrid.map(perfume => renderProductCard(perfume, false))}
+          </div>
+        </div>
+      </section>
 
-              return (
-                <div
-                  key={`best-sel-${perfume.code}`}
-                  className="product-card"
-                  onClick={() => navigate(`/produto/${perfume.slug}`)}
-                  style={{ opacity: isOut ? 0.85 : 1 }}
-                >
-                  <div className="product-card-image-container">
-                    <img src={perfume.image} alt={perfume.name} style={{ filter: isOut ? 'grayscale(35%)' : 'none' }} />
-                    <span className="product-card-badge">Queridinho</span>
-                    {isOut && (
-                      <span style={{ position: 'absolute', top: '10px', right: '10px', backgroundColor: '#ef4444', color: '#fff', fontSize: '9px', fontWeight: '800', padding: '3px 8px', borderRadius: '4px', textTransform: 'uppercase', letterSpacing: '0.5px', zIndex: 3 }}>
-                        Esgotado
-                      </span>
-                    )}
-                    <button className="product-card-fav-btn" onClick={(e) => toggleFavorite(perfume.code, e)} aria-label="Adicionar aos favoritos">
-                      <Heart size={16} fill={favoriteCodes.includes(perfume.code) ? 'var(--snack-gold)' : 'none'} stroke={favoriteCodes.includes(perfume.code) ? 'var(--snack-gold)' : 'currentColor'} />
-                    </button>
-                  </div>
-                  <div style={{ padding: '14px 0 0 0', display: 'flex', flexDirection: 'column', flex: 1 }}>
-                    <span style={{ fontSize: '9px', color: 'var(--snack-gold)', fontWeight: 'bold', textTransform: 'uppercase', letterSpacing: '1px' }}>{perfume.brand}</span>
-                    <h4 style={{ fontSize: '14px', margin: '4px 0', color: 'var(--snack-text)', fontWeight: 'bold', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{perfume.name}</h4>
-                    <span style={{ fontSize: '11px', color: 'var(--snack-muted)', marginBottom: '10px' }}>{perfume.gender} • 25ml</span>
-                    
-                    <div style={{ marginTop: 'auto', marginBottom: '12px' }}>
-                      <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
-                        {isReseller ? (
-                          <>
-                            <span style={{ fontSize: '11px', color: 'var(--snack-muted)', textDecoration: 'line-through' }}>Varejo: R$ {retailFormatted}</span>
-                            <span style={{ fontSize: '14px', fontWeight: 'bold', color: '#7c3aed' }}>R$ {priceFormatted}</span>
-                            <span style={{ fontSize: '8px', fontWeight: '800', backgroundColor: '#f3e8ff', color: '#6b21a8', padding: '2px 5px', borderRadius: '4px', textTransform: 'uppercase' }}>VIP Atacado</span>
-                          </>
-                        ) : (
-                          <>
-                            <span style={{ fontSize: '12px', color: 'var(--snack-muted)', textDecoration: 'line-through' }}>R$ 119,90</span>
-                            <span style={{ fontSize: '14px', fontWeight: 'bold', color: isOut ? '#9ca3af' : 'var(--snack-green-dark)' }}>R$ {priceFormatted}</span>
-                          </>
-                        )}
-                      </div>
-                      {!isReseller && (
-                        <div style={{ fontSize: '10px', color: '#6b7280', marginTop: '3px', display: 'flex', alignItems: 'center', gap: '4px' }}>
-                          <span>Atacado:</span>
-                          <span style={{ fontWeight: '700', color: '#7c3aed' }}>R$ {wholesaleFormatted}</span>
-                          <span style={{ fontSize: '9px', opacity: 0.8 }}>(10+ un)</span>
-                        </div>
-                      )}
-                    </div>
+      {/* 8. GRADE FEMININOS SECTION */}
+      <section className="home-section-pad" style={{ padding: '72px 24px', backgroundColor: 'var(--snack-cream)', borderTop: '1px solid var(--snack-border)', borderBottom: '1px solid var(--snack-border)' }}>
+        <div style={{ maxWidth: '1240px', margin: '0 auto' }}>
+          <div className="home-section-header">
+            <div>
+              <span className="editorial-eyebrow">Para Ela • Seleção 25ml</span>
+              <h2 className="editorial-title" style={{ fontSize: 'clamp(28px, 3.2vw, 40px)' }}>
+                Perfumes Femininos <span className="italic">mais desejados.</span>
+              </h2>
+              <p className="editorial-subtitle" style={{ marginTop: '6px' }}>
+                Florais envolventes, doces sofisticados e ícones da perfumaria mundial.
+              </p>
+            </div>
+            <Link to="/perfumes-femininos/" className="home-view-all-btn">
+              Ver todos os Femininos →
+            </Link>
+          </div>
 
-                    <button
-                      onClick={(e) => { 
-                        e.stopPropagation(); 
-                        if (!isOut) addToCart({ ...perfume, price: activePrice }); 
-                      }}
-                      disabled={isOut}
-                      style={{
-                        width: '100%', 
-                        backgroundColor: isOut ? '#e5e7eb' : 'var(--snack-green-dark)', 
-                        color: isOut ? '#9ca3af' : 'var(--snack-cream)',
-                        border: 'none', padding: '10px', borderRadius: '999px', 
-                        cursor: isOut ? 'not-allowed' : 'pointer',
-                        display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px',
-                        fontSize: '11px', fontWeight: 'bold', textTransform: 'uppercase', letterSpacing: '0.5px',
-                        transition: 'background-color 0.2s'
-                      }}
-                      onMouseEnter={(e) => { if (!isOut) e.currentTarget.style.backgroundColor = 'var(--snack-green)'; }}
-                      onMouseLeave={(e) => { if (!isOut) e.currentTarget.style.backgroundColor = 'var(--snack-green-dark)'; }}
-                    >
-                      <ShoppingBag size={14} /> {isOut ? 'Esgotado' : 'Adicionar à Sacola'}
-                    </button>
-                  </div>
-                </div>
-              );
-            })}
-          </ScrollCarousel>
-
+          <div className="home-product-grid">
+            {feminineGrid.map(perfume => renderProductCard(perfume, false))}
+          </div>
         </div>
       </section>
 
@@ -673,10 +903,68 @@ export default function Home({ perfumes, addToCart }) {
             </div>
           </div>
 
+          {/* BANNER DESCOBERTA: TABELA DE EQUIVALÊNCIAS BRAND COLLECTION (TOP SEO RANKING) */}
+          <div style={{
+            backgroundColor: '#F5F1E8',
+            border: '1px solid var(--snack-border)',
+            borderRadius: '16px',
+            padding: '16px 22px',
+            marginBottom: '26px',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: '16px',
+            flexWrap: 'wrap',
+            boxShadow: '0 4px 14px rgba(23,43,20,0.03)'
+          }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+              <div style={{
+                width: '38px', height: '38px', borderRadius: '50%',
+                backgroundColor: 'rgba(196,161,90,0.2)',
+                display: 'flex', alignItems: 'center', justifyContent: 'center',
+                color: 'var(--snack-gold)', fontSize: '18px', flexShrink: 0, fontWeight: 'bold'
+              }}>
+                ⇄
+              </div>
+              <div>
+                <p style={{ margin: 0, fontWeight: '700', fontSize: '13.5px', color: 'var(--snack-green-dark)' }}>
+                  Procurando a numeração oficial da sua fragrância?
+                </p>
+                <p style={{ margin: 0, fontSize: '12px', color: 'var(--snack-muted)' }}>
+                  Consulte nossa Tabela de Equivalências Brand Collection completa e encontre seu perfume favorito.
+                </p>
+              </div>
+            </div>
+            <Link
+              to="/tabela-brand-collection/"
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '6px',
+                backgroundColor: 'var(--snack-green-dark)',
+                color: 'var(--snack-cream)',
+                padding: '10px 22px',
+                borderRadius: '999px',
+                fontSize: '11px',
+                fontWeight: '700',
+                textTransform: 'uppercase',
+                textDecoration: 'none',
+                letterSpacing: '0.8px',
+                transition: 'background-color 0.2s',
+                whiteSpace: 'nowrap'
+              }}
+              onMouseEnter={(e) => e.currentTarget.style.backgroundColor = 'var(--snack-green)'}
+              onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'var(--snack-green-dark)'}
+            >
+              Consultar Tabela Oficial →
+            </Link>
+          </div>
+
           {/* Collection Tab Selector */}
           <div style={{ display: 'flex', backgroundColor: 'var(--snack-cream)', borderRadius: '99px', padding: '4px', marginBottom: '24px', width: 'fit-content', maxWidth: '100%', overflowX: 'auto', border: '1px solid var(--snack-border)' }}>
             {[
-              { key: 'todos', label: 'Todas' },
+              { key: 'todos', label: 'Mais Fragrâncias' },
+              { key: 'colecao-nova', label: 'Lançamentos' },
               { key: 'brand', label: 'Brand Collection' },
               { key: 'arabic', label: 'Arabic Collection' }
             ].map(c => (
@@ -707,90 +995,8 @@ export default function Home({ perfumes, addToCart }) {
             </div>
           )}
 
-          <ScrollCarousel containerRef={vitrineRef} pageSize={4}>
-            {visiblePerfumes.map(perfume => {
-              const isOut = (perfume.stock !== undefined && perfume.stock <= 0) || perfume.is_active === false;
-              const retailVal = parseFloat(perfume.price) || 79.90;
-              const wholesaleVal = perfume.wholesale_price !== undefined ? parseFloat(perfume.wholesale_price) : Math.round((retailVal * 0.72) * 10) / 10;
-              const activePrice = isReseller ? wholesaleVal : retailVal;
-              const priceFormatted = activePrice.toFixed(2).replace('.', ',');
-              const retailFormatted = retailVal.toFixed(2).replace('.', ',');
-              const wholesaleFormatted = wholesaleVal.toFixed(2).replace('.', ',');
-
-              return (
-                <div
-                  key={`home-all-${perfume.code}`}
-                  className="product-card"
-                  onClick={() => navigate(`/produto/${perfume.slug}`)}
-                  style={{ opacity: isOut ? 0.85 : 1 }}
-                >
-                  <div className="product-card-image-container">
-                    <img src={perfume.image} alt={perfume.name} style={{ filter: isOut ? 'grayscale(35%)' : 'none' }} />
-                    <span className="product-card-badge">{perfume.gender}</span>
-                    {isOut && (
-                      <span style={{ position: 'absolute', top: '10px', right: '10px', backgroundColor: '#ef4444', color: '#fff', fontSize: '9px', fontWeight: '800', padding: '3px 8px', borderRadius: '4px', textTransform: 'uppercase', letterSpacing: '0.5px', zIndex: 3 }}>
-                        Esgotado
-                      </span>
-                    )}
-                    <button className="product-card-fav-btn" onClick={(e) => toggleFavorite(perfume.code, e)} aria-label="Adicionar aos favoritos">
-                      <Heart size={16} fill={favoriteCodes.includes(perfume.code) ? 'var(--snack-gold)' : 'none'} stroke={favoriteCodes.includes(perfume.code) ? 'var(--snack-gold)' : 'currentColor'} />
-                    </button>
-                  </div>
-
-                  <div style={{ padding: '14px 0 0 0', display: 'flex', flexDirection: 'column', flex: 1 }}>
-                    <span style={{ fontSize: '9px', color: 'var(--snack-gold)', fontWeight: 'bold', textTransform: 'uppercase', letterSpacing: '1px' }}>{perfume.brand}</span>
-                    <h4 style={{ fontSize: '14px', margin: '4px 0', color: 'var(--snack-text)', fontWeight: 'bold', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{perfume.name}</h4>
-                    <span style={{ fontSize: '11px', color: 'var(--snack-muted)', marginBottom: '10px' }}>{perfume.gender} • 25ml</span>
-                    
-                    <div style={{ marginTop: 'auto', marginBottom: '12px' }}>
-                      <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
-                        {isReseller ? (
-                          <>
-                            <span style={{ fontSize: '11px', color: 'var(--snack-muted)', textDecoration: 'line-through' }}>Varejo: R$ {retailFormatted}</span>
-                            <span style={{ fontSize: '14px', fontWeight: 'bold', color: '#7c3aed' }}>R$ {priceFormatted}</span>
-                            <span style={{ fontSize: '8px', fontWeight: '800', backgroundColor: '#f3e8ff', color: '#6b21a8', padding: '2px 5px', borderRadius: '4px', textTransform: 'uppercase' }}>VIP Atacado</span>
-                          </>
-                        ) : (
-                          <>
-                            <span style={{ fontSize: '12px', color: 'var(--snack-muted)', textDecoration: 'line-through' }}>R$ 119,90</span>
-                            <span style={{ fontSize: '14px', fontWeight: 'bold', color: isOut ? '#9ca3af' : 'var(--snack-green-dark)' }}>R$ {priceFormatted}</span>
-                          </>
-                        )}
-                      </div>
-                      {!isReseller && (
-                        <div style={{ fontSize: '10px', color: '#6b7280', marginTop: '3px', display: 'flex', alignItems: 'center', gap: '4px' }}>
-                          <span>Atacado:</span>
-                          <span style={{ fontWeight: '700', color: '#7c3aed' }}>R$ {wholesaleFormatted}</span>
-                          <span style={{ fontSize: '9px', opacity: 0.8 }}>(10+ un)</span>
-                        </div>
-                      )}
-                    </div>
-
-                    <button
-                      onClick={(e) => { 
-                        e.stopPropagation(); 
-                        if (!isOut) addToCart({ ...perfume, price: activePrice }); 
-                      }}
-                      disabled={isOut}
-                      style={{
-                        width: '100%', 
-                        backgroundColor: isOut ? '#e5e7eb' : 'var(--snack-green-dark)', 
-                        color: isOut ? '#9ca3af' : 'var(--snack-cream)',
-                        border: 'none', padding: '12px 10px', borderRadius: '999px', 
-                        cursor: isOut ? 'not-allowed' : 'pointer',
-                        display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px',
-                        fontSize: '11px', fontWeight: 'bold', textTransform: 'uppercase', letterSpacing: '0.5px',
-                        transition: 'background-color 0.2s'
-                      }}
-                      onMouseEnter={(e) => { if (!isOut) e.currentTarget.style.backgroundColor = 'var(--snack-green)'; }}
-                      onMouseLeave={(e) => { if (!isOut) e.currentTarget.style.backgroundColor = 'var(--snack-green-dark)'; }}
-                    >
-                      <ShoppingBag size={14} /> {isOut ? 'Esgotado' : 'Adicionar à Sacola'}
-                    </button>
-                  </div>
-                </div>
-              );
-            })}
+          <ScrollCarousel containerRef={vitrineRef} pageSize={4} itemWidth={260}>
+            {visiblePerfumes.map(perfume => renderProductCard(perfume, false))}
           </ScrollCarousel>
 
         </div>
@@ -877,6 +1083,157 @@ export default function Home({ perfumes, addToCart }) {
                 </div>
               </div>
             ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 13b. PORTAL DE ATACADO & REVENDA VIP (ESTILO NEWSLETTER EXCLUSIVO) */}
+      <section style={{
+        padding: '70px 24px',
+        backgroundColor: '#172b14',
+        color: '#f5f1e8',
+        position: 'relative',
+        overflow: 'hidden',
+        borderTop: '1px solid rgba(196,161,90,0.25)',
+        borderBottom: '1px solid rgba(196,161,90,0.25)'
+      }}>
+        {/* Subtle decorative glow */}
+        <div style={{
+          position: 'absolute',
+          top: '-50%',
+          right: '-20%',
+          width: '600px',
+          height: '600px',
+          background: 'radial-gradient(circle, rgba(196,161,90,0.12) 0%, transparent 70%)',
+          pointerEvents: 'none'
+        }}></div>
+
+        <div style={{
+          maxWidth: '1100px',
+          margin: '0 auto',
+          display: 'grid',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
+          gap: '40px',
+          alignItems: 'center',
+          position: 'relative',
+          zIndex: 2
+        }}>
+          <div>
+            <div style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '6px',
+              padding: '6px 14px',
+              borderRadius: '999px',
+              backgroundColor: 'rgba(196,161,90,0.15)',
+              border: '1px solid rgba(196,161,90,0.35)',
+              color: '#c4a15a',
+              fontSize: '11px',
+              fontWeight: '700',
+              textTransform: 'uppercase',
+              letterSpacing: '1px',
+              marginBottom: '16px'
+            }}>
+              💼 Para Lojistas & Revendedoras
+            </div>
+
+            <h2 style={{
+              fontFamily: 'var(--font-display)',
+              fontSize: 'clamp(28px, 3.5vw, 40px)',
+              lineHeight: '1.15',
+              margin: '0 0 16px 0',
+              color: '#f5f1e8'
+            }}>
+              Quer lucrar alto revendendo <br />
+              <span style={{ color: '#c4a15a', fontStyle: 'italic' }}>miniaturas de perfumes?</span>
+            </h2>
+
+            <p style={{
+              fontSize: '14px',
+              color: 'rgba(245,241,232,0.85)',
+              lineHeight: '1.6',
+              margin: '0 0 24px 0',
+              maxWidth: '480px'
+            }}>
+              Margens de até 100% de lucro, pedido mínimo de apenas 10 peças variadas, envio rápido para todo o Brasil e atendimento consultivo direto no WhatsApp.
+            </p>
+
+            <div style={{ display: 'flex', gap: '20px', flexWrap: 'wrap', fontSize: '12px', color: '#c4a15a', fontWeight: '600' }}>
+              <span>✓ Catálogo com 180+ modelos</span>
+              <span>✓ Pronta entrega</span>
+              <span>✓ Atendimento VIP</span>
+            </div>
+          </div>
+
+          {/* Card VIP Newsletter */}
+          <div style={{
+            backgroundColor: 'rgba(255, 255, 255, 0.05)',
+            border: '1px solid rgba(196, 161, 90, 0.3)',
+            borderRadius: '20px',
+            padding: '32px 28px',
+            backdropFilter: 'blur(10px)',
+            boxShadow: '0 12px 32px rgba(0,0,0,0.2)'
+          }}>
+            <h3 style={{ fontSize: '18px', fontWeight: '700', margin: '0 0 8px 0', color: '#ffffff' }}>
+              Portal de Atacado & Revenda VIP
+            </h3>
+            <p style={{ fontSize: '13px', color: 'rgba(245,241,232,0.75)', lineHeight: '1.5', margin: '0 0 22px 0' }}>
+              Conheça as condições exclusivas para revendedores ou fale diretamente com nosso consultor no WhatsApp:
+            </p>
+
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+              <Link
+                to="/atacado-revenda-perfumes/"
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: '8px',
+                  backgroundColor: 'var(--snack-gold)',
+                  color: 'var(--snack-green-dark)',
+                  textDecoration: 'none',
+                  padding: '14px 24px',
+                  borderRadius: '999px',
+                  fontWeight: '700',
+                  fontSize: '12px',
+                  textTransform: 'uppercase',
+                  letterSpacing: '1px',
+                  boxShadow: '0 4px 14px rgba(196,161,90,0.35)',
+                  transition: 'all 0.2s'
+                }}
+                onMouseEnter={(e) => e.currentTarget.style.backgroundColor = 'var(--snack-gold-hover)'}
+                onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'var(--snack-gold)'}
+              >
+                Acessar Portal de Atacado →
+              </Link>
+
+              <a
+                href="https://wa.me/5531983058862?text=Ol%C3%A1!%20Gostaria%20de%20receber%20a%20tabela%20de%20pre%C3%A7os%20de%20atacado%20para%20revenda."
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: '8px',
+                  backgroundColor: 'transparent',
+                  color: '#25D366',
+                  border: '1.5px solid #25D366',
+                  textDecoration: 'none',
+                  padding: '13px 24px',
+                  borderRadius: '999px',
+                  fontWeight: '700',
+                  fontSize: '12px',
+                  textTransform: 'uppercase',
+                  letterSpacing: '1px',
+                  transition: 'all 0.2s'
+                }}
+                onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = 'rgba(37,211,102,0.1)'; }}
+                onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = 'transparent'; }}
+              >
+                <MessageCircle size={16} /> Falar no WhatsApp de Atacado
+              </a>
+            </div>
           </div>
         </div>
       </section>
