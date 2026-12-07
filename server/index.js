@@ -109,7 +109,7 @@ function normalizeProduct(p) {
     brand: p.brand || 'Brand Collection',
     volume: p.volume || '25ml',
     price: parseFloat(p.price) || 0,
-    wholesale_price: p.wholesale_price !== undefined ? parseFloat(p.wholesale_price) : Math.round(((parseFloat(p.price) || 0) * 0.72) * 10) / 10,
+    wholesale_price: (p.wholesale_price !== undefined && p.wholesale_price !== null) ? parseFloat(p.wholesale_price) : Math.round(((parseFloat(p.price) || 0) * 0.72) * 10) / 10,
     cost_price: p.cost_price !== undefined ? parseFloat(p.cost_price) : Math.round((parseFloat(p.price) || 0) * 0.45 * 100) / 100,
     stock: currentStock,
     min_stock: parseInt(p.min_stock, 10) || 5,
@@ -245,35 +245,106 @@ let memoryStore = {
   ]
 };
 
-// Seed initial products into PostgreSQL if connected
-async function seedProductsIfEmpty() {
-  if (!isConnected) return;
+const CATALOG_SYNC_VERSION = '2026_v10_atacado_stock_sync';
+
+// Seed / sync catalog into PostgreSQL when empty or when CATALOG_SYNC_VERSION changes
+async function syncCatalogToDatabase(force = false) {
+  if (!isConnected) return { synced: false, reason: 'DB offline' };
   try {
-    const res = await pool.query('SELECT count(*) FROM products');
-    if (parseInt(res.rows[0].count, 10) === 0) {
-      console.log('📦 Semeando catálogo inicial de fragrâncias no PostgreSQL...');
-      for (const p of perfumes) {
-        const norm = normalizeProduct(p);
-        await pool.query(`
-          INSERT INTO products (code, name, brand, volume, price, cost_price, stock, min_stock, gender, image, images, tags, description, long_description, olfactory_family, inspired_by, notes, slug, category_slugs, is_active)
-          VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20)
-          ON CONFLICT (code) DO NOTHING
-        `, [
-          norm.code, norm.name, norm.brand, norm.volume, norm.price, norm.cost_price, norm.stock, norm.min_stock,
-          norm.gender, norm.image, norm.images, norm.tags, norm.description, norm.longDescription,
-          norm.olfactoryFamily, norm.inspiredBy, norm.notes, norm.slug, norm.categorySlugs, norm.is_active
-        ]);
-      }
-      console.log('✨ 158 perfumes semeados com sucesso no PostgreSQL!');
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS app_settings (
+        key VARCHAR(100) PRIMARY KEY,
+        value TEXT,
+        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      )
+    `);
+
+    const countRes = await pool.query('SELECT count(*) FROM products');
+    const isEmpty = parseInt(countRes.rows[0].count, 10) === 0;
+    const verRes = await pool.query("SELECT value FROM app_settings WHERE key = 'catalog_sync_version' LIMIT 1");
+    const currentVersion = verRes.rows[0]?.value || null;
+
+    if (!force && !isEmpty && currentVersion === CATALOG_SYNC_VERSION) {
+      return { synced: false, reason: 'Already up to date', version: currentVersion };
     }
+
+    console.log(`📦 Sincronizando catálogo (${perfumes.length} produtos) com PostgreSQL (versão ${CATALOG_SYNC_VERSION})...`);
+    const activeCodes = [];
+
+    for (const p of perfumes) {
+      const norm = normalizeProduct(p);
+      activeCodes.push(norm.code);
+
+      // Avoid unique slug collision if another code previously held this slug
+      await pool.query(
+        'UPDATE products SET slug = code || \'-legacy-\' || id WHERE slug = $1 AND code <> $2',
+        [norm.slug, norm.code]
+      );
+
+      await pool.query(`
+        INSERT INTO products (
+          code, name, brand, volume, price, wholesale_price, cost_price, stock, min_stock, gender,
+          image, images, tags, description, long_description, olfactory_family, inspired_by,
+          notes, slug, category_slugs, is_active
+        )
+        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21)
+        ON CONFLICT (code) DO UPDATE SET
+          name = EXCLUDED.name,
+          brand = EXCLUDED.brand,
+          volume = EXCLUDED.volume,
+          price = EXCLUDED.price,
+          wholesale_price = EXCLUDED.wholesale_price,
+          cost_price = EXCLUDED.cost_price,
+          stock = EXCLUDED.stock,
+          min_stock = EXCLUDED.min_stock,
+          gender = EXCLUDED.gender,
+          image = EXCLUDED.image,
+          images = EXCLUDED.images,
+          tags = EXCLUDED.tags,
+          description = EXCLUDED.description,
+          long_description = EXCLUDED.long_description,
+          olfactory_family = EXCLUDED.olfactory_family,
+          inspired_by = EXCLUDED.inspired_by,
+          notes = EXCLUDED.notes,
+          slug = EXCLUDED.slug,
+          category_slugs = EXCLUDED.category_slugs,
+          is_active = EXCLUDED.is_active,
+          updated_at = CURRENT_TIMESTAMP
+      `, [
+        norm.code, norm.name, norm.brand, norm.volume, norm.price, norm.wholesale_price, norm.cost_price,
+        norm.stock, norm.min_stock, norm.gender, norm.image, norm.images, norm.tags,
+        norm.description, norm.longDescription, norm.olfactoryFamily, norm.inspiredBy,
+        norm.notes, norm.slug, norm.categorySlugs, norm.is_active
+      ]);
+    }
+
+    // Hide any legacy products in PostgreSQL that are not in the synced catalog
+    if (activeCodes.length > 0) {
+      await pool.query(
+        'UPDATE products SET is_active = false, stock = 0, updated_at = CURRENT_TIMESTAMP WHERE NOT (code = ANY($1))',
+        [activeCodes]
+      );
+    }
+
+    await pool.query(`
+      INSERT INTO app_settings (key, value, updated_at)
+      VALUES ('catalog_sync_version', $1, CURRENT_TIMESTAMP)
+      ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = CURRENT_TIMESTAMP
+    `, [CATALOG_SYNC_VERSION]);
+
+    const refreshed = await pool.query('SELECT * FROM products ORDER BY id DESC');
+    memoryStore.products = refreshed.rows.map(normalizeProduct);
+    console.log(`✨ Catálogo sincronizado com sucesso no PostgreSQL! Total: ${memoryStore.products.length} produtos.`);
+    return { synced: true, total: memoryStore.products.length, version: CATALOG_SYNC_VERSION };
   } catch (err) {
-    console.warn('⚠️ Erro ao semear produtos no PG:', err.message);
+    console.warn('⚠️ Erro ao sincronizar produtos no PG:', err.message);
+    return { synced: false, error: err.message };
   }
 }
 
-// Initialize DB and seed
+// Initialize DB and sync
 initDatabase().then(() => {
-  seedProductsIfEmpty();
+  syncCatalogToDatabase(false);
 });
 
 // Health and DB status
@@ -310,6 +381,11 @@ app.get('/api/status/db', async (req, res) => {
 // ==========================================
 // PRODUCTS API (FULL CRUD & SYNC)
 // ==========================================
+
+app.post('/api/products/sync-catalog', async (req, res) => {
+  const result = await syncCatalogToDatabase(true);
+  res.json(result);
+});
 
 // Get all products
 app.get('/api/products', async (req, res) => {
