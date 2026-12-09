@@ -5,7 +5,7 @@
 
 const EVOLUTION_API_URL = (process.env.EVOLUTION_API_URL || 'https://plug-sales-dispatch-app-evolution-api.hx8235.easypanel.host').replace(/\/$/, '');
 const EVOLUTION_API_KEY = process.env.EVOLUTION_API_KEY || '429683C4C977415CAAFCCE10F7D57E11';
-const EVOLUTION_INSTANCE_NAME = process.env.EVOLUTION_INSTANCE_NAME || 'notification_snackstore';
+const EVOLUTION_INSTANCE_NAME = process.env.EVOLUTION_INSTANCE_NAME || 'snack%20store';
 const ADMIN_WHATSAPP_PHONE = process.env.ADMIN_WHATSAPP_PHONE || '5531988868362';
 
 /**
