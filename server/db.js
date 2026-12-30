@@ -9,12 +9,40 @@ const connectionString = process.env.DATABASE_URL || 'postgres://storegress:Samu
 export const pool = new Pool({
   connectionString,
   connectionTimeoutMillis: 4000,
-  idleTimeoutMillis: 10000,
+  idleTimeoutMillis: 15000,
   max: 10
+});
+
+pool.on('error', (err) => {
+  console.warn('⚠️ PostgreSQL pool idle client error:', err.message);
+  isConnected = false;
+  lastConnectionError = err.message;
+  scheduleReconnect();
 });
 
 export let isConnected = false;
 export let lastConnectionError = null;
+let reconnectTimer = null;
+let onReconnectCallbacks = [];
+
+export function onDatabaseConnected(cb) {
+  if (typeof cb === 'function') onReconnectCallbacks.push(cb);
+}
+
+function scheduleReconnect() {
+  if (reconnectTimer || isConnected) return;
+  reconnectTimer = setTimeout(async () => {
+    reconnectTimer = null;
+    if (!isConnected) {
+      const res = await initDatabase();
+      if (res?.success) {
+        onReconnectCallbacks.forEach(cb => {
+          try { cb(); } catch (e) {}
+        });
+      }
+    }
+  }, 10000);
+}
 
 // Test connection and initialize schema
 export async function initDatabase() {
@@ -110,6 +138,15 @@ export async function initDatabase() {
         id SERIAL PRIMARY KEY,
         name VARCHAR(100) NOT NULL,
         slug VARCHAR(100) UNIQUE NOT NULL,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      );
+
+      CREATE TABLE IF NOT EXISTS media_files (
+        id VARCHAR(64) PRIMARY KEY,
+        filename VARCHAR(255),
+        mime_type VARCHAR(100) NOT NULL DEFAULT 'image/webp',
+        data BYTEA NOT NULL,
+        size_bytes INTEGER DEFAULT 0,
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
       );
 
@@ -296,12 +333,17 @@ export async function initDatabase() {
     }
 
     client.release();
+    if (reconnectTimer) {
+      clearTimeout(reconnectTimer);
+      reconnectTimer = null;
+    }
     return { success: true };
   } catch (err) {
     isConnected = false;
     lastConnectionError = err.message;
     console.warn('⚠️ Nota PostgreSQL (var_hub_storegress):', err.message);
-    console.warn('ℹ️ Servidor continuará operando com fallback híbrido resiliente.');
+    console.warn('ℹ️ Servidor continuará operando com fallback híbrido resiliente e tentará reconectar automaticamente.');
+    scheduleReconnect();
     return { success: false, error: err.message };
   }
 }

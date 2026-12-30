@@ -181,23 +181,55 @@ export default function AdminProducts() {
     setIsModalOpen(true);
   };
 
+  const compressImageFile = (file, maxDimension = 1200, quality = 0.82) => {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error(`Falha ao ler arquivo ${file.name}`));
+      reader.onload = () => {
+        const img = new Image();
+        img.onerror = () => resolve(reader.result);
+        img.onload = () => {
+          try {
+            let { width, height } = img;
+            if (width > maxDimension || height > maxDimension) {
+              if (width > height) {
+                height = Math.round((height * maxDimension) / width);
+                width = maxDimension;
+              } else {
+                width = Math.round((width * maxDimension) / height);
+                height = maxDimension;
+              }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, width, height);
+            const webpData = canvas.toDataURL('image/webp', quality);
+            resolve(webpData.startsWith('data:image/webp') ? webpData : canvas.toDataURL('image/jpeg', quality));
+          } catch (e) {
+            resolve(reader.result);
+          }
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  };
+
   const handleFileUpload = async (e) => {
     const files = Array.from(e.target.files || []);
     if (files.length === 0) return;
 
     setIsUploading(true);
     try {
-      const base64Promises = files.map(file => {
-        return new Promise((resolve, reject) => {
-          const reader = new FileReader();
-          reader.onload = () => resolve(reader.result);
-          reader.onerror = reject;
-          reader.readAsDataURL(file);
-        });
-      });
+      const compressedList = [];
+      for (const file of files) {
+        const compressed = await compressImageFile(file, 1200, 0.82);
+        compressedList.push(compressed);
+      }
 
-      const base64List = await Promise.all(base64Promises);
-      const uploadedUrls = await apiService.uploadImages(base64List);
+      const uploadedUrls = await apiService.uploadImages(compressedList);
 
       setFormProduct(prev => {
         const combined = [...(prev.images || []), ...uploadedUrls];
@@ -209,7 +241,7 @@ export default function AdminProducts() {
         };
       });
 
-      showToast(uploadedUrls.length + ' foto(s) adicionada(s) com sucesso!');
+      showToast(uploadedUrls.length + ' foto(s) salva(s) permanentemente no servidor!');
     } catch (err) {
       console.error(err);
       alert('Erro ao carregar fotos: ' + err.message);

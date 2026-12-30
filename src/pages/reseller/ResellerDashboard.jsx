@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, Suspense, lazy } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { 
   Plus, 
@@ -46,10 +46,10 @@ import { useStoreData } from '../../context/StoreDataContext';
 import { apiService } from '../../services/api';
 import ResellerMetricsCards from './components/ResellerMetricsCards';
 import ResellerSalesChart from './components/ResellerSalesChart';
-import ResellerOrderModal from './components/ResellerOrderModal';
-import ResellerNewOrderModal from './components/ResellerNewOrderModal';
-import ResellerWelcomeTourModal from './components/ResellerWelcomeTourModal';
-import AtacadoRevenda from '../AtacadoRevenda';
+const ResellerOrderModal = lazy(() => import('./components/ResellerOrderModal'));
+const ResellerNewOrderModal = lazy(() => import('./components/ResellerNewOrderModal'));
+const ResellerWelcomeTourModal = lazy(() => import('./components/ResellerWelcomeTourModal'));
+const AtacadoRevenda = lazy(() => import('../AtacadoRevenda'));
 
 export default function ResellerDashboard({ addToCart }) {
   const navigate = useNavigate();
@@ -321,9 +321,13 @@ export default function ResellerDashboard({ addToCart }) {
     setTimeout(() => setAddedItemCode(null), 2000);
   };
 
-  // If user not authenticated, render the high-converting Reseller Landing Page directly
+  // If user not authenticated, render the Reseller Landing Page directly
   if (!currentUser) {
-    return <AtacadoRevenda />;
+    return (
+      <Suspense fallback={<div style={{ minHeight: '60vh', backgroundColor: '#FAF8F2' }} />}>
+        <AtacadoRevenda />
+      </Suspense>
+    );
   }
 
   // SKELETON LOADING (apenas na carga inicial quando ainda não há dados)
@@ -431,9 +435,9 @@ export default function ResellerDashboard({ addToCart }) {
           </div>
         </div>
 
-        <div style={{ marginTop: '14px', display: 'flex', alignItems: 'center', gap: '6px', fontSize: '11px', color: '#10B981', fontWeight: '600' }}>
-          <span style={{ width: '7px', height: '7px', borderRadius: '50%', backgroundColor: '#10B981', boxShadow: '0 0 8px #10B981' }} />
-          <span>Conta Ativa • 10+ un Atacado</span>
+        <div style={{ marginTop: '14px', display: 'flex', alignItems: 'center', gap: '6px', fontSize: '11px', color: '#A7F3D0', fontWeight: '600' }}>
+          <span style={{ width: '6px', height: '6px', borderRadius: '50%', backgroundColor: '#34D399' }} />
+          <span>Conta ativa · Atacado</span>
         </div>
       </div>
 
@@ -557,15 +561,16 @@ export default function ResellerDashboard({ addToCart }) {
       
       {/* 1. SIDEBAR DESKTOP FIXA */}
       <aside style={{
-        width: '260px',
-        backgroundColor: '#0F172A',
+        width: '252px',
+        backgroundColor: '#142411',
         color: '#FFFFFF',
         height: '100vh',
         position: 'sticky',
         top: 0,
         zIndex: 100,
         display: 'none',
-        flexShrink: 0
+        flexShrink: 0,
+        borderRight: '1px solid rgba(196,161,90,0.18)'
       }} className="reseller-desktop-sidebar">
         {renderSidebarContent()}
       </aside>
@@ -575,9 +580,9 @@ export default function ResellerDashboard({ addToCart }) {
         <div style={{ position: 'fixed', inset: 0, zIndex: 9999, display: 'flex' }}>
           <div
             onClick={() => setIsMobileSidebarOpen(false)}
-            style={{ position: 'absolute', inset: 0, backgroundColor: 'rgba(0,0,0,0.6)', backdropFilter: 'blur(4px)' }}
+            style={{ position: 'absolute', inset: 0, backgroundColor: 'rgba(0,0,0,0.55)', backdropFilter: 'blur(3px)' }}
           />
-          <div style={{ position: 'relative', width: '280px', maxWidth: '85%', height: '100%', backgroundColor: '#0F172A', zIndex: 10 }}>
+          <div style={{ position: 'relative', width: '272px', maxWidth: '85%', height: '100%', backgroundColor: '#142411', zIndex: 10 }}>
             {renderSidebarContent()}
           </div>
         </div>
@@ -634,31 +639,33 @@ export default function ResellerDashboard({ addToCart }) {
 
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 }}>
             <span className="hide-on-mobile" style={{
-              fontSize: '11px',
-              fontWeight: '800',
-              backgroundColor: '#DCFCE7',
+              fontSize: '12px',
+              fontWeight: '600',
+              backgroundColor: '#F0FDF4',
               color: '#166534',
-              padding: '4px 10px',
+              border: '1px solid #BBF7D0',
+              padding: '5px 10px',
               borderRadius: '6px'
             }}>
-              ⚡ Pronta Entrega BH (1 a 6h)
+              Pronta entrega BH (1 a 6h)
             </span>
 
             {/* Botão de Sacola do Portal se houver itens */}
             {portalCart.length > 0 && (
               <button
+                type="button"
                 onClick={() => {
                   setNewOrderInitialItems(portalCart.map(c => ({ ...c.product, initialQuantity: c.quantity })));
                   setIsNewOrderModalOpen(true);
                 }}
                 style={{
-                  backgroundColor: '#FAF5FF',
-                  border: '1px solid #D8B4FE',
-                  color: '#6B21A8',
+                  backgroundColor: '#FAF8F2',
+                  border: '1px solid rgba(41,69,31,0.2)',
+                  color: '#142411',
                   padding: '8px 12px',
                   borderRadius: '8px',
                   fontSize: '12px',
-                  fontWeight: '800',
+                  fontWeight: '700',
                   cursor: 'pointer',
                   display: 'flex',
                   alignItems: 'center',
@@ -666,7 +673,7 @@ export default function ResellerDashboard({ addToCart }) {
                 }}
               >
                 <ShoppingBag size={15} />
-                <span className="hide-on-mobile">Sacola ({portalCart.reduce((acc, it) => acc + it.quantity, 0)} un) • {formatCurrency(portalCart.reduce((acc, it) => acc + (it.price * it.quantity), 0))}</span>
+                <span className="hide-on-mobile">Sacola ({portalCart.reduce((acc, it) => acc + it.quantity, 0)} un) · {formatCurrency(portalCart.reduce((acc, it) => acc + (it.price * it.quantity), 0))}</span>
                 <span className="show-on-mobile-inline">({portalCart.reduce((acc, it) => acc + it.quantity, 0)})</span>
               </button>
             )}
@@ -758,11 +765,11 @@ export default function ResellerDashboard({ addToCart }) {
               }}
             >
               <div>
-                <h1 style={{ margin: 0, fontSize: '26px', fontWeight: '800', color: '#0F172A', letterSpacing: '-0.5px' }}>
-                  Olá, {currentUser.name || 'Revendedor'} 👋
+                <h1 style={{ margin: 0, fontSize: '24px', fontWeight: '700', color: '#111827', letterSpacing: '-0.3px', fontFamily: 'var(--font-display)' }}>
+                  {currentUser.name || 'Painel do revendedor'}
                 </h1>
-                <p style={{ margin: '6px 0 0 0', fontSize: '14px', color: '#64748B' }}>
-                  Acompanhe suas vendas, pedidos e oportunidades.
+                <p style={{ margin: '4px 0 0 0', fontSize: '14px', color: '#64748B' }}>
+                  Resumo de vendas, pedidos em andamento e estoque para reposição.
                 </p>
               </div>
 
@@ -808,11 +815,11 @@ export default function ResellerDashboard({ addToCart }) {
               />
             </div>
 
-            {/* 3. AÇÕES RÁPIDAS (Grid 2x2 no mobile) */}
+            {/* 3. AÇÕES RÁPIDAS */}
             <div className="dashboard-section-acoes">
-              <h3 style={{ margin: '0 0 14px 0', fontSize: '16px', fontWeight: '700', color: '#0F172A' }}>
-                Ações rápidas
-              </h3>
+              <h2 style={{ margin: '0 0 12px 0', fontSize: '15px', fontWeight: '700', color: '#111827' }}>
+                Atalhos
+              </h2>
               <div
                 className="reseller-quick-actions-grid"
                 style={{
@@ -824,8 +831,9 @@ export default function ResellerDashboard({ addToCart }) {
                 {[
                   {
                     id: 'novo',
-                    title: '🛍 Novo pedido',
-                    desc: 'Monte seu pedido no atacado',
+                    icon: Plus,
+                    title: 'Novo pedido',
+                    desc: 'Montar pedido no atacado',
                     action: () => {
                       setNewOrderInitialItems([]);
                       setIsNewOrderModalOpen(true);
@@ -833,62 +841,75 @@ export default function ResellerDashboard({ addToCart }) {
                   },
                   {
                     id: 'pedidos',
-                    title: '📦 Meus pedidos',
-                    desc: 'Acompanhe status e entregas',
+                    icon: Package,
+                    title: 'Meus pedidos',
+                    desc: 'Status, Pix e rastreio',
                     action: () => setActiveTab('pedidos')
                   },
                   {
                     id: 'clientes',
-                    title: '👥 Meus clientes',
-                    desc: 'Histórico e endereços salvos',
+                    icon: Users,
+                    title: 'Meus clientes',
+                    desc: 'Endereços e histórico',
                     action: () => setActiveTab('clientes')
                   },
                   {
                     id: 'catalogo',
-                    title: '🧴 Ver catálogo',
-                    desc: 'Preços e fotos das miniaturas',
+                    icon: Store,
+                    title: 'Catálogo',
+                    desc: 'Tabela de preços e fotos',
                     action: () => setActiveTab('catalogo')
                   }
-                ].map(action => (
-                  <div
-                    key={action.id}
-                    onClick={action.action}
-                    className="reseller-quick-action-card"
-                    style={{
-                      backgroundColor: '#FFFFFF',
-                      border: '1px solid #E2E8F0',
-                      borderRadius: '14px',
-                      padding: '16px',
-                      cursor: 'pointer',
-                      boxShadow: '0 1px 4px rgba(0,0,0,0.02)',
-                      display: 'flex',
-                      flexDirection: 'column',
-                      justifyContent: 'space-between',
-                      minHeight: '84px',
-                      transition: 'border-color 0.15s ease, transform 0.15s ease'
-                    }}
-                    onMouseEnter={(e) => { e.currentTarget.style.borderColor = '#94A3B8'; }}
-                    onMouseLeave={(e) => { e.currentTarget.style.borderColor = '#E2E8F0'; }}
-                  >
-                    <div style={{ fontSize: '14px', fontWeight: '700', color: '#0F172A' }}>
-                      {action.title}
-                    </div>
-                    <div style={{ fontSize: '12px', color: '#64748B', marginTop: '4px' }}>
-                      {action.desc}
-                    </div>
-                  </div>
-                ))}
+                ].map(action => {
+                  const Icon = action.icon;
+                  return (
+                    <button
+                      key={action.id}
+                      type="button"
+                      onClick={action.action}
+                      className="reseller-quick-action-card"
+                      style={{
+                        backgroundColor: '#FFFFFF',
+                        border: '1px solid #E5E7EB',
+                        borderRadius: '10px',
+                        padding: '14px 16px',
+                        cursor: 'pointer',
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '12px',
+                        textAlign: 'left',
+                        width: '100%',
+                        fontFamily: 'inherit',
+                        transition: 'border-color 0.15s ease'
+                      }}
+                      onMouseEnter={(e) => { e.currentTarget.style.borderColor = '#1E3A1A'; }}
+                      onMouseLeave={(e) => { e.currentTarget.style.borderColor = '#E5E7EB'; }}
+                    >
+                      <div style={{ width: '36px', height: '36px', borderRadius: '8px', backgroundColor: '#F6F4EE', color: '#142411', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                        <Icon size={17} />
+                      </div>
+                      <div>
+                        <div style={{ fontSize: '14px', fontWeight: '700', color: '#111827' }}>
+                          {action.title}
+                        </div>
+                        <div style={{ fontSize: '12px', color: '#64748B', marginTop: '2px' }}>
+                          {action.desc}
+                        </div>
+                      </div>
+                    </button>
+                  );
+                })}
               </div>
             </div>
 
             {/* 4. DISPONIBILIDADE DE PRODUTOS */}
             <div className="dashboard-section-disponibilidade">
-              <div style={{ marginBottom: '14px' }}>
-                <h3 style={{ margin: 0, fontSize: '16px', fontWeight: '700', color: '#0F172A' }}>
-                  Disponível para vender agora
-                </h3>
-                <p style={{ margin: '3px 0 0 0', fontSize: '13px', color: '#64748B' }}>
-                  Estoque local e prazos de atendimento em tempo real
+              <div style={{ marginBottom: '12px' }}>
+                <h2 style={{ margin: 0, fontSize: '15px', fontWeight: '700', color: '#111827' }}>
+                  Estoque por prazo de entrega
+                </h2>
+                <p style={{ margin: '2px 0 0 0', fontSize: '13px', color: '#64748B' }}>
+                  Quantidade de fragrâncias liberadas em cada modalidade
                 </p>
               </div>
 
@@ -903,56 +924,54 @@ export default function ResellerDashboard({ addToCart }) {
                 <div
                   style={{
                     backgroundColor: '#FFFFFF',
-                    border: '1px solid #E2E8F0',
-                    borderRadius: '16px',
-                    padding: '20px',
+                    border: '1px solid #E5E7EB',
+                    borderRadius: '12px',
+                    padding: '18px 20px',
                     display: 'flex',
                     flexDirection: 'column',
                     justifyContent: 'space-between'
                   }}
                 >
                   <div>
-                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
-                      <span style={{ fontSize: '14px', fontWeight: '800', color: '#166534', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                        ⚡ Expresso
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '6px' }}>
+                      <span style={{ fontSize: '14px', fontWeight: '700', color: '#166534' }}>
+                        Expresso BH
                       </span>
-                      <span style={{ fontSize: '11px', color: '#64748B', fontWeight: '600' }}>Pronta Entrega BH</span>
+                      <span style={{ fontSize: '11px', color: '#64748B', fontWeight: '600' }}>1 a 6 horas</span>
                     </div>
-                    <p style={{ fontSize: '13px', color: '#166534', fontWeight: '700', margin: '0 0 12px 0' }}>
-                      Entrega expressa em 1 a 6 horas em BH
+                    <p style={{ fontSize: '12px', color: '#475569', margin: '0 0 12px 0' }}>
+                      Pronta entrega em Belo Horizonte e região
                     </p>
-                    <div style={{ fontSize: '20px', fontWeight: '800', color: '#0F172A' }}>
+                    <div style={{ fontSize: '20px', fontWeight: '700', color: '#111827' }}>
                       {data.availability?.expresso > 0 ? (
-                        `${data.availability.expresso} produtos disponíveis`
+                        `${data.availability.expresso} produtos`
                       ) : (
-                        <span style={{ fontSize: '14px', color: '#D97706' }}>Indisponível no momento</span>
+                        <span style={{ fontSize: '13px', color: '#B45309' }}>Sem estoque local</span>
                       )}
                     </div>
                   </div>
 
                   <button
+                    type="button"
                     onClick={() => {
                       setFilterModality('expresso');
                       setActiveTab('catalogo');
                     }}
                     style={{
-                      marginTop: '16px',
+                      marginTop: '14px',
                       backgroundColor: '#F8FAFC',
-                      border: '1px solid #E2E8F0',
-                      color: '#0F172A',
-                      padding: '10px 14px',
-                      borderRadius: '10px',
-                      fontWeight: '700',
+                      border: '1px solid #E5E7EB',
+                      color: '#111827',
+                      padding: '9px 12px',
+                      borderRadius: '8px',
+                      fontWeight: '600',
                       fontSize: '12px',
                       cursor: 'pointer',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
-                      gap: '6px',
-                      transition: 'background-color 0.15s ease'
+                      gap: '6px'
                     }}
-                    onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = '#E2E8F0'; }}
-                    onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = '#F8FAFC'; }}
                   >
                     Ver produtos <ChevronRight size={14} />
                   </button>
@@ -962,56 +981,54 @@ export default function ResellerDashboard({ addToCart }) {
                 <div
                   style={{
                     backgroundColor: '#FFFFFF',
-                    border: '1px solid #E2E8F0',
-                    borderRadius: '16px',
-                    padding: '20px',
+                    border: '1px solid #E5E7EB',
+                    borderRadius: '12px',
+                    padding: '18px 20px',
                     display: 'flex',
                     flexDirection: 'column',
                     justifyContent: 'space-between'
                   }}
                 >
                   <div>
-                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
-                      <span style={{ fontSize: '14px', fontWeight: '800', color: '#0369A1', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                        📦 Até 7 dias úteis
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '6px' }}>
+                      <span style={{ fontSize: '14px', fontWeight: '700', color: '#0369A1' }}>
+                        Programado
                       </span>
-                      <span style={{ fontSize: '11px', color: '#64748B', fontWeight: '600' }}>Programado</span>
+                      <span style={{ fontSize: '11px', color: '#64748B', fontWeight: '600' }}>Até 7 dias úteis</span>
                     </div>
-                    <p style={{ fontSize: '13px', color: '#64748B', margin: '0 0 12px 0' }}>
-                      Mais opções e melhor preço
+                    <p style={{ fontSize: '12px', color: '#475569', margin: '0 0 12px 0' }}>
+                      Mais variedade com custo reduzido
                     </p>
-                    <div style={{ fontSize: '20px', fontWeight: '800', color: '#0F172A' }}>
+                    <div style={{ fontSize: '20px', fontWeight: '700', color: '#111827' }}>
                       {data.availability?.programado_7 > 0 ? (
-                        `${data.availability.programado_7} produtos disponíveis`
+                        `${data.availability.programado_7} produtos`
                       ) : (
-                        <span style={{ fontSize: '14px', color: '#D97706' }}>Indisponível no momento</span>
+                        <span style={{ fontSize: '13px', color: '#B45309' }}>Indisponível no momento</span>
                       )}
                     </div>
                   </div>
 
                   <button
+                    type="button"
                     onClick={() => {
                       setFilterModality('programado_7');
                       setActiveTab('catalogo');
                     }}
                     style={{
-                      marginTop: '16px',
+                      marginTop: '14px',
                       backgroundColor: '#F8FAFC',
-                      border: '1px solid #E2E8F0',
-                      color: '#0F172A',
-                      padding: '10px 14px',
-                      borderRadius: '10px',
-                      fontWeight: '700',
+                      border: '1px solid #E5E7EB',
+                      color: '#111827',
+                      padding: '9px 12px',
+                      borderRadius: '8px',
+                      fontWeight: '600',
                       fontSize: '12px',
                       cursor: 'pointer',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
-                      gap: '6px',
-                      transition: 'background-color 0.15s ease'
+                      gap: '6px'
                     }}
-                    onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = '#E2E8F0'; }}
-                    onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = '#F8FAFC'; }}
                   >
                     Ver produtos <ChevronRight size={14} />
                   </button>
@@ -1021,56 +1038,54 @@ export default function ResellerDashboard({ addToCart }) {
                 <div
                   style={{
                     backgroundColor: '#FFFFFF',
-                    border: '1px solid #E2E8F0',
-                    borderRadius: '16px',
-                    padding: '20px',
+                    border: '1px solid #E5E7EB',
+                    borderRadius: '12px',
+                    padding: '18px 20px',
                     display: 'flex',
                     flexDirection: 'column',
                     justifyContent: 'space-between'
                   }}
                 >
                   <div>
-                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
-                      <span style={{ fontSize: '14px', fontWeight: '800', color: '#92400E', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                        💰 Até 15 dias úteis
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '6px' }}>
+                      <span style={{ fontSize: '14px', fontWeight: '700', color: '#92400E' }}>
+                        Econômico
                       </span>
-                      <span style={{ fontSize: '11px', color: '#64748B', fontWeight: '600' }}>Econômico</span>
+                      <span style={{ fontSize: '11px', color: '#64748B', fontWeight: '600' }}>Até 15 dias úteis</span>
                     </div>
-                    <p style={{ fontSize: '13px', color: '#64748B', margin: '0 0 12px 0' }}>
-                      Nosso menor preço
+                    <p style={{ fontSize: '12px', color: '#475569', margin: '0 0 12px 0' }}>
+                      Menor custo por unidade para reposição
                     </p>
-                    <div style={{ fontSize: '20px', fontWeight: '800', color: '#0F172A' }}>
+                    <div style={{ fontSize: '20px', fontWeight: '700', color: '#111827' }}>
                       {data.availability?.economico_15 > 0 ? (
-                        `${data.availability.economico_15} produtos disponíveis`
+                        `${data.availability.economico_15} produtos`
                       ) : (
-                        <span style={{ fontSize: '14px', color: '#D97706' }}>Indisponível no momento</span>
+                        <span style={{ fontSize: '13px', color: '#B45309' }}>Indisponível no momento</span>
                       )}
                     </div>
                   </div>
 
                   <button
+                    type="button"
                     onClick={() => {
                       setFilterModality('economico_15');
                       setActiveTab('catalogo');
                     }}
                     style={{
-                      marginTop: '16px',
+                      marginTop: '14px',
                       backgroundColor: '#F8FAFC',
-                      border: '1px solid #E2E8F0',
-                      color: '#0F172A',
-                      padding: '10px 14px',
-                      borderRadius: '10px',
-                      fontWeight: '700',
+                      border: '1px solid #E5E7EB',
+                      color: '#111827',
+                      padding: '9px 12px',
+                      borderRadius: '8px',
+                      fontWeight: '600',
                       fontSize: '12px',
                       cursor: 'pointer',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
-                      gap: '6px',
-                      transition: 'background-color 0.15s ease'
+                      gap: '6px'
                     }}
-                    onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = '#E2E8F0'; }}
-                    onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = '#F8FAFC'; }}
                   >
                     Ver produtos <ChevronRight size={14} />
                   </button>
@@ -1078,20 +1093,21 @@ export default function ResellerDashboard({ addToCart }) {
               </div>
             </div>
 
-            {/* 5. PRODUTOS EM DESTAQUE ("Produtos para vender hoje") */}
+            {/* 5. PRODUTOS EM DESTAQUE */}
             <div className="dashboard-section-produtos">
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
                 <div>
-                  <h3 style={{ margin: 0, fontSize: '16px', fontWeight: '700', color: '#0F172A' }}>
-                    Produtos para vender hoje
-                  </h3>
-                  <p style={{ margin: '3px 0 0 0', fontSize: '13px', color: '#64748B' }}>
-                    Fragrâncias de alto giro com maior margem na sua revenda
+                  <h2 style={{ margin: 0, fontSize: '15px', fontWeight: '700', color: '#111827' }}>
+                    Mais procurados no atacado
+                  </h2>
+                  <p style={{ margin: '2px 0 0 0', fontSize: '13px', color: '#64748B' }}>
+                    Fragrâncias com boa saída e margem estimada
                   </p>
                 </div>
                 <button
+                  type="button"
                   onClick={() => setActiveTab('catalogo')}
-                  style={{ background: 'none', border: 'none', color: '#166534', fontWeight: '700', fontSize: '13px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px' }}
+                  style={{ background: 'none', border: 'none', color: '#166534', fontWeight: '600', fontSize: '13px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px' }}
                 >
                   Ver todos <ArrowRight size={14} />
                 </button>
@@ -1101,9 +1117,9 @@ export default function ResellerDashboard({ addToCart }) {
               <div
                 style={{
                   display: 'flex',
-                  gap: '16px',
+                  gap: '14px',
                   overflowX: 'auto',
-                  paddingBottom: '12px',
+                  paddingBottom: '10px',
                   scrollSnapType: 'x mandatory'
                 }}
               >
@@ -1111,29 +1127,30 @@ export default function ResellerDashboard({ addToCart }) {
                   <div
                     key={prod.code}
                     style={{
-                      minWidth: '220px',
-                      maxWidth: '220px',
+                      minWidth: '216px',
+                      maxWidth: '216px',
                       backgroundColor: '#FFFFFF',
-                      borderRadius: '16px',
-                      border: '1px solid #E2E8F0',
+                      borderRadius: '12px',
+                      border: '1px solid #E5E7EB',
                       padding: '14px',
                       display: 'flex',
                       flexDirection: 'column',
-                      scrollSnapAlign: 'start',
-                      boxShadow: '0 2px 8px rgba(0,0,0,0.02)'
+                      scrollSnapAlign: 'start'
                     }}
                   >
-                    <div style={{ position: 'relative', height: '150px', backgroundColor: '#F8FAFC', borderRadius: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '12px' }}>
+                    <div style={{ position: 'relative', height: '144px', backgroundColor: '#FAF8F2', borderRadius: '8px', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '10px' }}>
                       <img
                         src={prod.image}
                         alt={prod.name}
-                        style={{ maxHeight: '130px', maxWidth: '100%', objectFit: 'contain' }}
+                        loading="lazy"
+                        decoding="async"
+                        style={{ maxHeight: '124px', maxWidth: '100%', objectFit: 'contain' }}
                       />
                       <div style={{ position: 'absolute', top: '8px', left: '8px' }}>
                         {prod.has_expresso ? (
-                          <span style={{ backgroundColor: '#DCFCE7', color: '#166534', fontSize: '9px', fontWeight: '800', padding: '2px 6px', borderRadius: '4px' }}>⚡ Expresso</span>
+                          <span style={{ backgroundColor: '#ECFDF3', color: '#166534', fontSize: '10px', fontWeight: '600', padding: '2px 6px', borderRadius: '4px' }}>Expresso</span>
                         ) : (
-                          <span style={{ backgroundColor: '#E0F2FE', color: '#0369A1', fontSize: '9px', fontWeight: '800', padding: '2px 6px', borderRadius: '4px' }}>📦 7 dias</span>
+                          <span style={{ backgroundColor: '#EFF6FF', color: '#0369A1', fontSize: '10px', fontWeight: '600', padding: '2px 6px', borderRadius: '4px' }}>7 dias</span>
                         )}
                       </div>
                     </div>
@@ -1483,51 +1500,50 @@ export default function ResellerDashboard({ addToCart }) {
               </div>
             </div>
 
-            {/* 10. ENTREGA DIRETA PARA CLIENTE (Card de Destaque) */}
+            {/* 10. ENTREGA DIRETA PARA CLIENTE */}
             <div
               className="dashboard-section-entregadireta"
               style={{
-                backgroundColor: '#0F172A',
+                backgroundColor: '#142411',
                 color: '#FFFFFF',
-                borderRadius: '18px',
-                padding: '24px 28px',
+                borderRadius: '12px',
+                padding: '22px 24px',
                 display: 'flex',
                 justifyContent: 'space-between',
                 alignItems: 'center',
                 flexWrap: 'wrap',
-                gap: '16px'
+                gap: '16px',
+                border: '1px solid rgba(196,161,90,0.25)'
               }}
             >
-              <div style={{ maxWidth: '640px' }}>
-                <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '11px', fontWeight: '800', backgroundColor: 'rgba(255,255,255,0.1)', color: '#A7F3D0', padding: '3px 10px', borderRadius: '999px', textTransform: 'uppercase', marginBottom: '8px' }}>
-                  <Truck size={13} /> Dropshipping / Embalagem Neutra
+              <div style={{ maxWidth: '620px' }}>
+                <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '11px', fontWeight: '600', color: '#D4B475', marginBottom: '6px' }}>
+                  <Truck size={14} /> Envio direto com embalagem neutra
                 </div>
-                <h3 style={{ margin: '0 0 6px 0', fontSize: '18px', fontWeight: '800' }}>
-                  Venda sem precisar guardar estoque
-                </h3>
-                <p style={{ margin: '0 0 8px 0', fontSize: '14px', color: '#CBD5E1', lineHeight: 1.4 }}>
-                  Faça seu pedido e nós podemos enviar diretamente para o seu cliente com remetente neutro, sem nota com preço de atacado e com total discrição.
+                <h2 style={{ margin: '0 0 6px 0', fontSize: '18px', fontWeight: '700', fontFamily: 'var(--font-display)' }}>
+                  Despache direto para o endereço do seu cliente
+                </h2>
+                <p style={{ margin: 0, fontSize: '13px', color: 'rgba(255,255,255,0.8)', lineHeight: 1.5 }}>
+                  Em pedidos a partir de {data.direct_delivery_min_units || 5} unidades, enviamos direto ao comprador final com remetente neutro e sem valores de atacado na caixa.
                 </p>
-                <div style={{ fontSize: '12px', color: '#94A3B8' }}>
-                  Disponível conforme as regras mínimas do pedido ({data.direct_delivery_min_units || 5}+ unidades no pedido).
-                </div>
               </div>
 
               <button
+                type="button"
                 onClick={() => setActiveTab('catalogo')}
                 style={{
                   backgroundColor: '#FFFFFF',
-                  color: '#0F172A',
+                  color: '#142411',
                   border: 'none',
-                  padding: '12px 22px',
-                  borderRadius: '12px',
+                  padding: '10px 18px',
+                  borderRadius: '8px',
                   fontWeight: '700',
                   fontSize: '13px',
                   cursor: 'pointer',
                   whiteSpace: 'nowrap'
                 }}
               >
-                Fazer pedido com entrega direta
+                Montar envio direto
               </button>
             </div>
 
@@ -1748,11 +1764,11 @@ export default function ResellerDashboard({ addToCart }) {
               {/* CABEÇALHO DO CATÁLOGO COM CONTADORES */}
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '14px' }}>
                 <div>
-                  <h2 style={{ margin: 0, fontSize: '22px', fontWeight: '800', color: '#0F172A' }}>
-                    Catálogo & Pedidos ({allCatalogProducts.length} fragrâncias)
+                  <h2 style={{ margin: 0, fontSize: '20px', fontWeight: '700', color: '#111827', fontFamily: 'var(--font-display)' }}>
+                    Catálogo de atacado ({allCatalogProducts.length} fragrâncias)
                   </h2>
                   <p style={{ margin: '4px 0 0 0', fontSize: '13px', color: '#64748B' }}>
-                    Tabela de atacado VIP com fretes sincronizados: Expresso BH (1 a 6h), 7 dias e 15 dias
+                    Preços de revenda e prazos de entrega atualizados.
                   </p>
                 </div>
 
@@ -1869,24 +1885,25 @@ export default function ResellerDashboard({ addToCart }) {
                   {/* Modality pills */}
                   <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
                     {[
-                      { id: 'ALL', label: 'Todos os Fretes' },
-                      { id: 'expresso', label: '⚡ Expresso BH (1 a 6h)' },
-                      { id: 'programado_7', label: '📦 7 dias úteis' },
-                      { id: 'economico_15', label: '💰 15 dias úteis' }
+                      { id: 'ALL', label: 'Todos os prazos' },
+                      { id: 'expresso', label: 'Expresso BH (1–6h)' },
+                      { id: 'programado_7', label: '7 dias úteis' },
+                      { id: 'economico_15', label: '15 dias úteis' }
                     ].map(f => (
                       <button
                         key={f.id}
+                        type="button"
                         onClick={() => setFilterModality(f.id)}
                         style={{
-                          border: 'none',
-                          backgroundColor: filterModality === f.id ? '#0F172A' : '#F1F5F9',
+                          border: filterModality === f.id ? '1px solid #142411' : '1px solid #E2E8F0',
+                          backgroundColor: filterModality === f.id ? '#142411' : '#FFFFFF',
                           color: filterModality === f.id ? '#FFFFFF' : '#475569',
-                          fontWeight: '700',
-                          fontSize: '11px',
+                          fontWeight: '600',
+                          fontSize: '12px',
                           padding: '7px 12px',
                           borderRadius: '8px',
                           cursor: 'pointer',
-                          transition: 'background-color 0.15s'
+                          transition: 'all 0.15s'
                         }}
                       >
                         {f.label}
@@ -1935,27 +1952,27 @@ export default function ResellerDashboard({ addToCart }) {
                   </div>
                 </div>
 
-                {/* Linha 3: Chips de Filtros Rápidos (Pronta Entrega, Alto Lucro, Gênero, Árabes) */}
+                {/* Linha 3: Chips de Filtros Rápidos */}
                 <div style={{
                   display: 'flex',
                   gap: '6px',
                   flexWrap: 'wrap',
                   alignItems: 'center',
-                  backgroundColor: '#F8FAFC',
+                  backgroundColor: '#FAF8F2',
                   padding: '8px 12px',
-                  borderRadius: '10px',
-                  border: '1px solid #F1F5F9'
+                  borderRadius: '8px',
+                  border: '1px solid #EFECE3'
                 }}>
-                  <span style={{ fontSize: '11px', fontWeight: '800', color: '#0F172A', textTransform: 'uppercase', letterSpacing: '0.5px', marginRight: '4px' }}>
+                  <span style={{ fontSize: '11px', fontWeight: '700', color: '#475569', marginRight: '4px' }}>
                     Filtros rápidos:
                   </span>
                   {[
-                    { id: 'ALL', label: 'Todos os Produtos' },
-                    { id: 'pronta_entrega', label: '⚡ Pronta Entrega BH' },
-                    { id: 'alto_lucro', label: '💰 Alto Lucro (+R$22)' },
-                    { id: 'feminino', label: '🌸 Femininos' },
-                    { id: 'masculino', label: '👔 Masculinos' },
-                    { id: 'arabes', label: '✨ Perfumes Árabes' }
+                    { id: 'ALL', label: 'Todos' },
+                    { id: 'pronta_entrega', label: 'Pronta entrega BH' },
+                    { id: 'alto_lucro', label: 'Margem +R$ 22' },
+                    { id: 'feminino', label: 'Femininos' },
+                    { id: 'masculino', label: 'Masculinos' },
+                    { id: 'arabes', label: 'Linha Árabe' }
                   ].map(chip => {
                     const active = quickFilterChip === chip.id;
                     return (
@@ -1964,13 +1981,13 @@ export default function ResellerDashboard({ addToCart }) {
                         type="button"
                         onClick={() => setQuickFilterChip(chip.id)}
                         style={{
-                          border: active ? '1px solid #0F172A' : '1px solid #CBD5E1',
-                          backgroundColor: active ? '#0F172A' : '#FFFFFF',
+                          border: active ? '1px solid #142411' : '1px solid #E2E8F0',
+                          backgroundColor: active ? '#142411' : '#FFFFFF',
                           color: active ? '#FFFFFF' : '#334155',
-                          borderRadius: '8px',
+                          borderRadius: '6px',
                           padding: '5px 10px',
                           fontSize: '11px',
-                          fontWeight: active ? '800' : '600',
+                          fontWeight: active ? '700' : '600',
                           cursor: 'pointer',
                           transition: 'all 0.15s'
                         }}
@@ -2270,68 +2287,64 @@ export default function ResellerDashboard({ addToCart }) {
                           {isSelected ? <Check size={14} color="#FFFFFF" /> : null}
                         </div>
 
-                        {/* Imagem & Badges de Frete */}
-                        <div style={{ position: 'relative', height: '160px', backgroundColor: '#F8FAFC', borderRadius: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '12px' }}>
+                        {/* Imagem & Status */}
+                        <div style={{ position: 'relative', height: '156px', backgroundColor: '#FAF8F2', borderRadius: '10px', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '12px' }}>
                           <img
                             src={prod.image || '/perfumes/200.webp'}
                             alt={prod.name}
-                            style={{ maxHeight: '140px', maxWidth: '100%', objectFit: 'contain' }}
+                            loading="lazy"
+                            decoding="async"
+                            style={{ maxHeight: '136px', maxWidth: '100%', objectFit: 'contain' }}
                           />
-                          <div style={{ position: 'absolute', top: '8px', left: '8px', display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                          <div style={{ position: 'absolute', top: '8px', left: '8px', display: 'flex', gap: '4px' }}>
                             {prod.has_expresso && prod.stock > 0 ? (
-                              <span style={{ backgroundColor: '#DCFCE7', color: '#166534', fontSize: '9px', fontWeight: '800', padding: '2px 6px', borderRadius: '4px' }}>
-                                ⚡ Expresso 1-6h
+                              <span style={{ backgroundColor: '#ECFDF3', color: '#166534', border: '1px solid #BBF7D0', fontSize: '10px', fontWeight: '600', padding: '2px 7px', borderRadius: '5px' }}>
+                                Pronta entrega
                               </span>
-                            ) : null}
-                            {prod.has_prog7 && (
-                              <span style={{ backgroundColor: '#E0F2FE', color: '#0369A1', fontSize: '9px', fontWeight: '800', padding: '2px 6px', borderRadius: '4px' }}>
-                                📦 7 dias
-                              </span>
-                            )}
-                            {prod.has_econ15 && (
-                              <span style={{ backgroundColor: '#FEF3C7', color: '#92400E', fontSize: '9px', fontWeight: '800', padding: '2px 6px', borderRadius: '4px' }}>
-                                💰 15 dias
+                            ) : (
+                              <span style={{ backgroundColor: '#EFF6FF', color: '#1D4ED8', border: '1px solid #BFDBFE', fontSize: '10px', fontWeight: '600', padding: '2px 7px', borderRadius: '5px' }}>
+                                Sob encomenda
                               </span>
                             )}
                           </div>
                         </div>
 
                         {/* Marca e Nome */}
-                        <span style={{ fontSize: '10px', color: '#64748B', fontWeight: '700', textTransform: 'uppercase' }}>
-                          {prod.brand} • {prod.gender || '25ml'}
+                        <span style={{ fontSize: '10px', color: '#64748B', fontWeight: '600', textTransform: 'uppercase', letterSpacing: '0.4px' }}>
+                          {prod.brand} · {prod.gender || '25ml'}
                         </span>
-                        <h4 style={{ margin: '3px 0 6px 0', fontSize: '13px', fontWeight: '700', color: '#0F172A', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={prod.name}>
+                        <h4 style={{ margin: '3px 0 6px 0', fontSize: '13px', fontWeight: '700', color: '#111827', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={prod.name}>
                           {prod.name}
                         </h4>
 
                         {/* Estoque Indicador */}
-                        <div style={{ fontSize: '11px', color: prod.stock > 0 ? '#166534' : '#0369A1', fontWeight: '700', marginBottom: '8px' }}>
-                          {prod.stock > 0 ? `✓ ${prod.stock} un. em BH pronta entrega` : '✈️ Sem pronta entrega (Sob encomenda)'}
+                        <div style={{ fontSize: '11px', color: prod.stock > 0 ? '#166534' : '#475569', fontWeight: '600', marginBottom: '8px' }}>
+                          {prod.stock > 0 ? `${prod.stock} un. em estoque BH` : 'Disponível sob encomenda'}
                         </div>
 
-                        {/* Caixa de Preços Atacado VIP */}
-                        <div style={{ backgroundColor: '#F8FAFC', padding: '10px', borderRadius: '10px', marginBottom: '12px' }}>
-                          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12px', color: '#64748B', marginBottom: '4px' }}>
-                            <span style={{ fontWeight: '700', color: prod.has_expresso && prod.stock > 0 ? '#166534' : '#64748B' }}>⚡ Expresso (BH):</span>
+                        {/* Caixa de Preços Atacado */}
+                        <div style={{ backgroundColor: '#F8FAFC', border: '1px solid #F1F5F9', padding: '10px', borderRadius: '8px', marginBottom: '12px' }}>
+                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', fontSize: '12px', color: '#475569', marginBottom: '4px' }}>
+                            <span style={{ fontWeight: '600', color: prod.has_expresso && prod.stock > 0 ? '#166534' : '#64748B' }}>Expresso BH</span>
                             {prod.has_expresso && prod.stock > 0 ? (
-                              <strong style={{ color: '#166534', fontSize: '14px' }}>{formatCurrency(prod.wholesale_price)}</strong>
+                              <strong style={{ color: '#111827', fontSize: '14px' }}>{formatCurrency(prod.wholesale_price)}</strong>
                             ) : (
-                              <span style={{ color: '#DC2626', fontSize: '11px', fontWeight: '700' }}>Sem estoque em BH</span>
+                              <span style={{ color: '#B91C1C', fontSize: '11px', fontWeight: '600' }}>Indisponível</span>
                             )}
                           </div>
 
                           {/* Preços por modalidade */}
-                          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '10px', color: '#64748B', borderTop: '1px solid #E2E8F0', paddingTop: '4px', marginTop: '4px' }}>
-                            <span>📦 7d: {prod.has_prog7 ? <strong>{formatCurrency(prod.wholesale_prog7)}</strong> : <span style={{ color: '#94A3B8' }}>Off</span>}</span>
-                            <span>💰 15d: {prod.has_econ15 ? <strong>{formatCurrency(prod.wholesale_econ15)}</strong> : <span style={{ color: '#94A3B8' }}>Off</span>}</span>
+                          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11px', color: '#64748B', borderTop: '1px solid #E2E8F0', paddingTop: '5px', marginTop: '5px' }}>
+                            <span>7 dias: {prod.has_prog7 ? <strong style={{ color: '#111827' }}>{formatCurrency(prod.wholesale_prog7)}</strong> : <span style={{ color: '#94A3B8' }}>Off</span>}</span>
+                            <span>15 dias: {prod.has_econ15 ? <strong style={{ color: '#111827' }}>{formatCurrency(prod.wholesale_econ15)}</strong> : <span style={{ color: '#94A3B8' }}>Off</span>}</span>
                           </div>
 
                           <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11px', color: '#64748B', marginTop: '4px' }}>
-                            <span>Venda sugerida:</span>
+                            <span>Venda sugerida</span>
                             <span>{formatCurrency(prod.suggested_retail)}</span>
                           </div>
                           <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11px', fontWeight: '700', color: '#166534', borderTop: '1px dashed #CBD5E1', paddingTop: '4px', marginTop: '4px' }}>
-                            <span>Lucro estimado:</span>
+                            <span>Margem estimada</span>
                             <span>+{formatCurrency(prod.estimated_margin)}</span>
                           </div>
                         </div>
@@ -3681,52 +3694,60 @@ export default function ResellerDashboard({ addToCart }) {
       </div>
 
       {/* Modal de Detalhes do Pedido */}
-      <ResellerOrderModal
-        order={selectedOrder}
-        onClose={() => setSelectedOrder(null)}
-        onCancelOrder={handleCancelOrder}
-      />
+      {selectedOrder && (
+        <Suspense fallback={null}>
+          <ResellerOrderModal
+            order={selectedOrder}
+            onClose={() => setSelectedOrder(null)}
+            onCancelOrder={handleCancelOrder}
+          />
+        </Suspense>
+      )}
 
-      {/* Modal de Novo Pedido de Revenda (Multi-itens, Dropshipping Neutro e Fretes Sincronizados) */}
-      <ResellerNewOrderModal
-        isOpen={isNewOrderModalOpen}
-        onClose={(remainingItems) => {
-          setIsNewOrderModalOpen(false);
-          setNewOrderInitialItems([]);
-          if (Array.isArray(remainingItems)) {
-            setPortalCart(remainingItems.map(it => ({
-              product: it.product,
-              quantity: it.quantity,
-              modality: it.modality,
-              price: it.price
-            })));
-          }
-        }}
-        products={storeProducts && storeProducts.length > 0 ? storeProducts : (data?.featured_products || [])}
-        recipients={recipients || []}
-        saveRecipient={saveRecipient}
-        createOrder={createOrder}
-        currentUser={currentUser}
-        minDirectDeliveryUnits={data?.direct_delivery_min_units || 5}
-        initialSelectedItems={newOrderInitialItems.length > 0 ? newOrderInitialItems : portalCart.map(c => ({ ...c.product, initialQuantity: c.quantity, initialModality: c.modality }))}
-        onOrderSuccess={() => {
-          setPortalCart([]);
-          fetchDashboard(false);
-        }}
-        onViewOrder={(order) => {
-          setIsNewOrderModalOpen(false);
-          setNewOrderInitialItems([]);
-          setPortalCart([]);
-          setSelectedOrder(order);
-          setActiveTab('pedidos');
-        }}
-        onGoToOrders={() => {
-          setIsNewOrderModalOpen(false);
-          setNewOrderInitialItems([]);
-          setPortalCart([]);
-          setActiveTab('pedidos');
-        }}
-      />
+      {/* Modal de Novo Pedido de Revenda */}
+      {isNewOrderModalOpen && (
+        <Suspense fallback={null}>
+          <ResellerNewOrderModal
+            isOpen={isNewOrderModalOpen}
+            onClose={(remainingItems) => {
+              setIsNewOrderModalOpen(false);
+              setNewOrderInitialItems([]);
+              if (Array.isArray(remainingItems)) {
+                setPortalCart(remainingItems.map(it => ({
+                  product: it.product,
+                  quantity: it.quantity,
+                  modality: it.modality,
+                  price: it.price
+                })));
+              }
+            }}
+            products={storeProducts && storeProducts.length > 0 ? storeProducts : (data?.featured_products || [])}
+            recipients={recipients || []}
+            saveRecipient={saveRecipient}
+            createOrder={createOrder}
+            currentUser={currentUser}
+            minDirectDeliveryUnits={data?.direct_delivery_min_units || 5}
+            initialSelectedItems={newOrderInitialItems.length > 0 ? newOrderInitialItems : portalCart.map(c => ({ ...c.product, initialQuantity: c.quantity, initialModality: c.modality }))}
+            onOrderSuccess={() => {
+              setPortalCart([]);
+              fetchDashboard(false);
+            }}
+            onViewOrder={(order) => {
+              setIsNewOrderModalOpen(false);
+              setNewOrderInitialItems([]);
+              setPortalCart([]);
+              setSelectedOrder(order);
+              setActiveTab('pedidos');
+            }}
+            onGoToOrders={() => {
+              setIsNewOrderModalOpen(false);
+              setNewOrderInitialItems([]);
+              setPortalCart([]);
+              setActiveTab('pedidos');
+            }}
+          />
+        </Suspense>
+      )}
 
       {/* Barra de Carrinho Flutuante / Sticky (especialmente ágil no Celular e Desktop) */}
       {portalCart.length > 0 && !isNewOrderModalOpen && !selectedOrder && (
@@ -3740,16 +3761,15 @@ export default function ResellerDashboard({ addToCart }) {
             maxWidth: '680px',
             margin: '0 auto',
             zIndex: 90,
-            backgroundColor: '#0F172A',
+            backgroundColor: '#142411',
             color: '#FFFFFF',
-            borderRadius: '16px',
-            padding: '12px 18px',
+            borderRadius: '12px',
+            padding: '12px 16px',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
             gap: '12px',
-            boxShadow: '0 12px 30px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.12)',
-            backdropFilter: 'blur(12px)'
+            boxShadow: '0 10px 28px rgba(0, 0, 0, 0.28), 0 0 0 1px rgba(196, 161, 90, 0.25)'
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0 }}>
@@ -3829,16 +3849,20 @@ export default function ResellerDashboard({ addToCart }) {
         </div>
       )}
 
-      {/* Modal de Tour / Apresentação de Boas-Vindas do Revendedor VIP */}
-      <ResellerWelcomeTourModal
-        isOpen={showWelcomeTour}
-        userName={currentUser?.name}
-        onClose={handleCloseWelcomeTour}
-        onGoToCatalog={() => {
-          handleCloseWelcomeTour();
-          setActiveTab('catalogo');
-        }}
-      />
+      {/* Modal de Tour de Boas-Vindas */}
+      {showWelcomeTour && (
+        <Suspense fallback={null}>
+          <ResellerWelcomeTourModal
+            isOpen={showWelcomeTour}
+            userName={currentUser?.name}
+            onClose={handleCloseWelcomeTour}
+            onGoToCatalog={() => {
+              handleCloseWelcomeTour();
+              setActiveTab('catalogo');
+            }}
+          />
+        </Suspense>
+      )}
     </div>
   );
 }

@@ -49,6 +49,52 @@ const STORAGE_KEYS = {
   LOGISTICS_SETTINGS: 'snack_store_logistics_settings'
 };
 
+// Safe localStorage writer that never crashes with QuotaExceededError
+function stripBase64FromProducts(value) {
+  if (typeof value !== 'string') return value;
+  if (!value.includes('data:image/')) return value;
+  try {
+    const parsed = JSON.parse(value);
+    if (Array.isArray(parsed)) {
+      const cleaned = parsed.map(item => {
+        if (!item || typeof item !== 'object') return item;
+        const copy = { ...item };
+        if (typeof copy.image === 'string' && copy.image.startsWith('data:image/')) {
+          copy.image = '/perfumes/200.webp';
+        }
+        if (Array.isArray(copy.images)) {
+          copy.images = copy.images.filter(img => typeof img === 'string' && !img.startsWith('data:image/'));
+          if (copy.images.length === 0) copy.images = [copy.image || '/perfumes/200.webp'];
+        }
+        return copy;
+      });
+      return JSON.stringify(cleaned);
+    }
+  } catch (e) {}
+  return value;
+}
+
+function safeSetItem(key, value) {
+  if (typeof window === 'undefined') return;
+  const serialized = key === STORAGE_KEYS.PRODUCTS ? stripBase64FromProducts(value) : value;
+  try {
+    localStorage.setItem(key, serialized);
+  } catch (err) {
+    // QuotaExceededError: evict bulky replaceable caches and retry once
+    try {
+      localStorage.removeItem(STORAGE_KEYS.PRODUCTS);
+      localStorage.removeItem(STORAGE_KEYS.SHIPMENTS);
+      localStorage.removeItem(STORAGE_KEYS.TRANSACTIONS);
+      if (key !== STORAGE_KEYS.PRODUCTS) {
+        localStorage.setItem(key, serialized);
+      }
+    } catch (retryErr) {
+      // Never crash the UI due to localStorage quota limits
+      console.warn('Local cache skipped (quota):', key);
+    }
+  }
+}
+
 const DEFAULT_CATEGORIES = [
   { id: 1, name: 'Todos os Perfumes', slug: 'mini-perfumes-25ml', description: 'Coleção completa de miniaturas de perfumes importados 25ml' },
   { id: 2, name: 'Brand Collection', slug: 'brand-collection', description: 'Fragrâncias inspiradas nos perfumes mais famosos do mundo' },
@@ -84,7 +130,7 @@ function initLocalStorage() {
   const needsSync = currentVersion !== CATALOG_SYNC_VERSION || !localStorage.getItem(STORAGE_KEYS.PRODUCTS);
 
   if (needsSync) {
-    localStorage.setItem('snack_store_catalog_version', CATALOG_SYNC_VERSION);
+    safeSetItem('snack_store_catalog_version', CATALOG_SYNC_VERSION);
     const seeded = initialPerfumes.map(p => ({
       ...p,
       cost_price: p.cost_price || Math.round(p.price * 0.45 * 100) / 100,
@@ -94,9 +140,9 @@ function initLocalStorage() {
       images: Array.isArray(p.images) && p.images.length > 0 ? p.images : (p.image ? [p.image] : ['/perfumes/200.webp']),
       tags: Array.isArray(p.tags) ? p.tags : []
     }));
-    localStorage.setItem(STORAGE_KEYS.PRODUCTS, JSON.stringify(seeded));
-    localStorage.setItem(STORAGE_KEYS.CATEGORIES, JSON.stringify(DEFAULT_CATEGORIES));
-    localStorage.setItem(STORAGE_KEYS.TAGS, JSON.stringify(DEFAULT_TAGS));
+    safeSetItem(STORAGE_KEYS.PRODUCTS, JSON.stringify(seeded));
+    safeSetItem(STORAGE_KEYS.CATEGORIES, JSON.stringify(DEFAULT_CATEGORIES));
+    safeSetItem(STORAGE_KEYS.TAGS, JSON.stringify(DEFAULT_TAGS));
   }
 
   const defaultAdmin = { id: 1, name: 'Administrador Snack Store', username: 'admin', email: 'admin@snackstorebh.com.br', password: 'Samuca824655!', role: 'admin', phone: '553175650503', status: 'ativo', created_at: new Date().toISOString() };
@@ -118,7 +164,7 @@ function initLocalStorage() {
         created_at: new Date().toISOString()
       });
     }
-    localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(currentUsers));
+    safeSetItem(STORAGE_KEYS.USERS, JSON.stringify(currentUsers));
   } else {
     const defaultUsers = [
       defaultAdmin,
@@ -126,7 +172,7 @@ function initLocalStorage() {
       { id: 3, name: 'Lucas Comprador', username: 'cliente', email: 'cliente@snackstorebh.com.br', password: 'cliente123', role: 'comprador', phone: '5531988776655', status: 'ativo', created_at: new Date().toISOString() },
       { id: 4, name: 'Camila Revendedora VIP', username: 'revendedor', email: 'revendedor@snackstorebh.com.br', password: 'revenda123', role: 'revendedor', phone: '5531998765432', status: 'ativo', created_at: new Date().toISOString() }
     ];
-    localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(defaultUsers));
+    safeSetItem(STORAGE_KEYS.USERS, JSON.stringify(defaultUsers));
   }
 
   if (!localStorage.getItem(STORAGE_KEYS.ORDERS)) {
@@ -169,7 +215,7 @@ function initLocalStorage() {
         created_at: new Date(Date.now() - 3600000 * 2).toISOString()
       }
     ];
-    localStorage.setItem(STORAGE_KEYS.ORDERS, JSON.stringify(defaultOrders));
+    safeSetItem(STORAGE_KEYS.ORDERS, JSON.stringify(defaultOrders));
   }
 
   if (!localStorage.getItem(STORAGE_KEYS.TRANSACTIONS)) {
@@ -178,11 +224,11 @@ function initLocalStorage() {
       { id: 2, type: 'receita', category: 'Venda de Pedido', amount: 79.90, description: 'Pedido SNK-9022', payment_method: 'Cartão de Crédito', created_at: new Date(Date.now() - 3600000 * 2).toISOString() },
       { id: 3, type: 'despesa', category: 'Embalagens & Envio', amount: 55.00, description: 'Caixas rígidas e fitas personalizadas', payment_method: 'Pix', created_at: new Date(Date.now() - 86400000).toISOString() }
     ];
-    localStorage.setItem(STORAGE_KEYS.TRANSACTIONS, JSON.stringify(defaultTx));
+    safeSetItem(STORAGE_KEYS.TRANSACTIONS, JSON.stringify(defaultTx));
   }
 
   if (!localStorage.getItem(STORAGE_KEYS.LOGISTICS_SETTINGS)) {
-    localStorage.setItem(STORAGE_KEYS.LOGISTICS_SETTINGS, JSON.stringify({
+    safeSetItem(STORAGE_KEYS.LOGISTICS_SETTINGS, JSON.stringify({
       logistics_modes_enabled: true,
       multi_recipient_shipping_enabled: true,
       expresso: { enabled: true, label: 'Expresso', lead_time: 'Entrega rápida em BH e Região', badge: '⚡ EXPRESSO' },
@@ -197,7 +243,7 @@ function initLocalStorage() {
   }
 
   if (!localStorage.getItem(STORAGE_KEYS.RECIPIENTS)) {
-    localStorage.setItem(STORAGE_KEYS.RECIPIENTS, JSON.stringify([
+    safeSetItem(STORAGE_KEYS.RECIPIENTS, JSON.stringify([
       {
         id: 1,
         owner_user_id: 1,
@@ -217,7 +263,7 @@ function initLocalStorage() {
   }
 
   if (!localStorage.getItem(STORAGE_KEYS.SHIPMENTS)) {
-    localStorage.setItem(STORAGE_KEYS.SHIPMENTS, JSON.stringify([
+    safeSetItem(STORAGE_KEYS.SHIPMENTS, JSON.stringify([
       {
         id: 1,
         shipment_number: 'SHP-9021-01',
@@ -260,7 +306,7 @@ function initLocalStorage() {
       return p;
     });
     if (changed) {
-      localStorage.setItem(STORAGE_KEYS.PRODUCTS, JSON.stringify(enriched));
+      safeSetItem(STORAGE_KEYS.PRODUCTS, JSON.stringify(enriched));
     }
   } catch (e) {}
 }
@@ -317,8 +363,8 @@ export const apiService = {
 
     if (remote && remote.success) {
       if (typeof window !== 'undefined') {
-        localStorage.setItem(STORAGE_KEYS.AUTH_USER, JSON.stringify(remote.user));
-        localStorage.setItem(STORAGE_KEYS.TOKEN, remote.token);
+        safeSetItem(STORAGE_KEYS.AUTH_USER, JSON.stringify(remote.user));
+        safeSetItem(STORAGE_KEYS.TOKEN, remote.token);
       }
       return remote;
     }
@@ -332,8 +378,8 @@ export const apiService = {
 
       if (found) {
         const { password: _, ...safeUser } = found;
-        localStorage.setItem(STORAGE_KEYS.AUTH_USER, JSON.stringify(safeUser));
-        localStorage.setItem(STORAGE_KEYS.TOKEN, 'local_jwt_' + safeUser.id);
+        safeSetItem(STORAGE_KEYS.AUTH_USER, JSON.stringify(safeUser));
+        safeSetItem(STORAGE_KEYS.TOKEN, 'local_jwt_' + safeUser.id);
         return { success: true, user: safeUser, token: 'local_jwt_' + safeUser.id };
       }
     }
@@ -349,8 +395,8 @@ export const apiService = {
 
     if (remote && remote.success) {
       if (typeof window !== 'undefined') {
-        localStorage.setItem(STORAGE_KEYS.AUTH_USER, JSON.stringify(remote.user));
-        localStorage.setItem(STORAGE_KEYS.TOKEN, remote.token);
+        safeSetItem(STORAGE_KEYS.AUTH_USER, JSON.stringify(remote.user));
+        safeSetItem(STORAGE_KEYS.TOKEN, remote.token);
       }
       return remote;
     }
@@ -372,11 +418,11 @@ export const apiService = {
         created_at: new Date().toISOString()
       };
       users.push(newUser);
-      localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(users));
+      safeSetItem(STORAGE_KEYS.USERS, JSON.stringify(users));
 
       const { password: _, ...safeUser } = newUser;
-      localStorage.setItem(STORAGE_KEYS.AUTH_USER, JSON.stringify(safeUser));
-      localStorage.setItem(STORAGE_KEYS.TOKEN, 'local_jwt_' + safeUser.id);
+      safeSetItem(STORAGE_KEYS.AUTH_USER, JSON.stringify(safeUser));
+      safeSetItem(STORAGE_KEYS.TOKEN, 'local_jwt_' + safeUser.id);
       return { success: true, user: safeUser, token: 'local_jwt_' + safeUser.id };
     }
 
@@ -413,12 +459,12 @@ export const apiService = {
     if (typeof window !== 'undefined') {
       const users = JSON.parse(localStorage.getItem(STORAGE_KEYS.USERS) || '[]');
       const updated = users.map(u => u.id === id ? { ...u, role } : u);
-      localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(updated));
+      safeSetItem(STORAGE_KEYS.USERS, JSON.stringify(updated));
 
       const current = this.getCurrentUser();
       if (current && current.id === id) {
         current.role = role;
-        localStorage.setItem(STORAGE_KEYS.AUTH_USER, JSON.stringify(current));
+        safeSetItem(STORAGE_KEYS.AUTH_USER, JSON.stringify(current));
       }
     }
     return remote;
@@ -432,7 +478,7 @@ export const apiService = {
     if (typeof window !== 'undefined') {
       const users = JSON.parse(localStorage.getItem(STORAGE_KEYS.USERS) || '[]');
       const updated = users.map(u => u.id === id ? { ...u, status } : u);
-      localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(updated));
+      safeSetItem(STORAGE_KEYS.USERS, JSON.stringify(updated));
     }
     return remote;
   },
@@ -448,7 +494,7 @@ export const apiService = {
         const users = JSON.parse(localStorage.getItem(STORAGE_KEYS.USERS) || '[]');
         if (!users.some(u => u.id === remote.user.id)) {
           users.push({ ...remote.user, password: data.password });
-          localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(users));
+          safeSetItem(STORAGE_KEYS.USERS, JSON.stringify(users));
         }
       }
       return remote;
@@ -471,7 +517,7 @@ export const apiService = {
         created_at: new Date().toISOString()
       };
       users.push(newUser);
-      localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(users));
+      safeSetItem(STORAGE_KEYS.USERS, JSON.stringify(users));
       const { password: _, ...safeUser } = newUser;
       return { success: true, user: safeUser };
     }
@@ -486,7 +532,7 @@ export const apiService = {
     if (typeof window !== 'undefined') {
       const users = JSON.parse(localStorage.getItem(STORAGE_KEYS.USERS) || '[]');
       const filtered = users.filter(u => u.id !== id);
-      localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(filtered));
+      safeSetItem(STORAGE_KEYS.USERS, JSON.stringify(filtered));
     }
     return remote || { success: true };
   },
@@ -499,7 +545,7 @@ export const apiService = {
     if (typeof window !== 'undefined') {
       const users = JSON.parse(localStorage.getItem(STORAGE_KEYS.USERS) || '[]');
       const updated = users.map(u => u.id === id ? { ...u, password } : u);
-      localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(updated));
+      safeSetItem(STORAGE_KEYS.USERS, JSON.stringify(updated));
     }
     return remote || { success: true };
   },
@@ -531,7 +577,7 @@ export const apiService = {
 
   resetAndSyncCatalog() {
     if (typeof window === 'undefined') return initialPerfumes;
-    localStorage.setItem('snack_store_catalog_version', CATALOG_SYNC_VERSION);
+    safeSetItem('snack_store_catalog_version', CATALOG_SYNC_VERSION);
     const seeded = initialPerfumes.map(p => ({
       ...p,
       cost_price: p.cost_price || Math.round(p.price * 0.45 * 100) / 100,
@@ -541,9 +587,9 @@ export const apiService = {
       images: Array.isArray(p.images) && p.images.length > 0 ? p.images : (p.image ? [p.image] : ['/perfumes/200.webp']),
       tags: Array.isArray(p.tags) ? p.tags : []
     }));
-    localStorage.setItem(STORAGE_KEYS.PRODUCTS, JSON.stringify(seeded));
-    localStorage.setItem(STORAGE_KEYS.CATEGORIES, JSON.stringify(DEFAULT_CATEGORIES));
-    localStorage.setItem(STORAGE_KEYS.TAGS, JSON.stringify(DEFAULT_TAGS));
+    safeSetItem(STORAGE_KEYS.PRODUCTS, JSON.stringify(seeded));
+    safeSetItem(STORAGE_KEYS.CATEGORIES, JSON.stringify(DEFAULT_CATEGORIES));
+    safeSetItem(STORAGE_KEYS.TAGS, JSON.stringify(DEFAULT_TAGS));
     return seeded;
   },
 
@@ -552,7 +598,7 @@ export const apiService = {
     const remote = await fetchSafe('/api/products');
     if (remote && Array.isArray(remote) && remote.length > 0) {
       if (typeof window !== 'undefined') {
-        localStorage.setItem(STORAGE_KEYS.PRODUCTS, JSON.stringify(remote));
+        safeSetItem(STORAGE_KEYS.PRODUCTS, JSON.stringify(remote));
       }
       return remote;
     }
@@ -585,7 +631,7 @@ export const apiService = {
     if (typeof window !== 'undefined') {
       const current = this.getStoredProducts();
       const updated = [created, ...current.filter(p => p.code !== created.code)];
-      localStorage.setItem(STORAGE_KEYS.PRODUCTS, JSON.stringify(updated));
+      safeSetItem(STORAGE_KEYS.PRODUCTS, JSON.stringify(updated));
     }
 
     return created;
@@ -609,7 +655,7 @@ export const apiService = {
           cost_price: data.cost_price !== undefined ? parseFloat(data.cost_price) : current[index].cost_price,
           stock: data.stock !== undefined ? parseInt(data.stock) : current[index].stock
         };
-        localStorage.setItem(STORAGE_KEYS.PRODUCTS, JSON.stringify(current));
+        safeSetItem(STORAGE_KEYS.PRODUCTS, JSON.stringify(current));
         return current[index];
       }
     }
@@ -620,7 +666,7 @@ export const apiService = {
     await fetchSafe(`/api/products/${code}`, { method: 'DELETE' });
     if (typeof window !== 'undefined') {
       const current = this.getStoredProducts().filter(p => p.code !== code);
-      localStorage.setItem(STORAGE_KEYS.PRODUCTS, JSON.stringify(current));
+      safeSetItem(STORAGE_KEYS.PRODUCTS, JSON.stringify(current));
     }
     return true;
   },
@@ -636,7 +682,7 @@ export const apiService = {
       const item = current.find(p => p.code === code);
       if (item) {
         item.stock = remote ? remote.stock : Math.max(0, (item.stock || 0) + delta);
-        localStorage.setItem(STORAGE_KEYS.PRODUCTS, JSON.stringify(current));
+        safeSetItem(STORAGE_KEYS.PRODUCTS, JSON.stringify(current));
         return item.stock;
       }
     }
@@ -655,7 +701,7 @@ export const apiService = {
       const item = current.find(p => p.code === code);
       if (item) {
         item.stock = remote?.stock !== undefined ? remote.stock : stockNum;
-        localStorage.setItem(STORAGE_KEYS.PRODUCTS, JSON.stringify(current));
+        safeSetItem(STORAGE_KEYS.PRODUCTS, JSON.stringify(current));
         return item.stock;
       }
     }
@@ -697,7 +743,7 @@ export const apiService = {
         }
         return copy;
       });
-      localStorage.setItem(STORAGE_KEYS.PRODUCTS, JSON.stringify(updated));
+      safeSetItem(STORAGE_KEYS.PRODUCTS, JSON.stringify(updated));
       return updated;
     }
     return remote;
@@ -713,24 +759,62 @@ export const apiService = {
       const current = this.getStoredProducts();
       const codesSet = new Set(codes);
       const updated = current.filter(p => !codesSet.has(p.code));
-      localStorage.setItem(STORAGE_KEYS.PRODUCTS, JSON.stringify(updated));
+      safeSetItem(STORAGE_KEYS.PRODUCTS, JSON.stringify(updated));
       return updated;
     }
     return true;
   },
 
   // ==========================================
-  // BULK UPLOAD IMAGES
+  // BULK UPLOAD IMAGES (One-by-one with retry to prevent 502 & never store base64 in localStorage)
   // ==========================================
 
   async uploadImages(base64Images) {
-    const res = await fetchSafe('/api/upload', {
-      method: 'POST',
-      body: JSON.stringify({ images: base64Images })
-    });
-    if (res && res.urls) return res.urls;
-    // Fallback: return base64 data directly if server upload failed
-    return base64Images;
+    if (!Array.isArray(base64Images) || base64Images.length === 0) return [];
+    const uploadedUrls = [];
+
+    for (let i = 0; i < base64Images.length; i++) {
+      const img = base64Images[i];
+      if (typeof img === 'string' && (img.startsWith('http://') || img.startsWith('https://') || img.startsWith('/'))) {
+        uploadedUrls.push(img);
+        continue;
+      }
+
+      let successUrl = null;
+      let lastErr = '';
+
+      // Up to 2 attempts per image (resilient against brief proxy hiccups)
+      for (let attempt = 0; attempt < 2; attempt++) {
+        try {
+          const response = await fetch('/api/upload', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ images: [img] })
+          });
+          if (response.ok) {
+            const data = await response.json();
+            if (data?.urls && data.urls[0]) {
+              successUrl = data.urls[0];
+              break;
+            }
+          } else {
+            lastErr = `HTTP ${response.status}`;
+          }
+        } catch (err) {
+          lastErr = err.message || 'Falha de rede';
+        }
+        if (attempt === 0) {
+          await new Promise(r => setTimeout(r, 500));
+        }
+      }
+
+      if (!successUrl) {
+        throw new Error(`Não foi possível enviar a foto ${i + 1} (${lastErr || 'servidor indisponível'}). Tente novamente.`);
+      }
+      uploadedUrls.push(successUrl);
+    }
+
+    return uploadedUrls;
   },
 
   // ==========================================
@@ -741,7 +825,7 @@ export const apiService = {
     const remote = await fetchSafe('/api/categories');
     if (remote && Array.isArray(remote) && remote.length > 0) {
       if (typeof window !== 'undefined') {
-        localStorage.setItem(STORAGE_KEYS.CATEGORIES, JSON.stringify(remote));
+        safeSetItem(STORAGE_KEYS.CATEGORIES, JSON.stringify(remote));
       }
       return remote;
     }
@@ -765,7 +849,7 @@ export const apiService = {
     if (typeof window !== 'undefined') {
       const cats = JSON.parse(localStorage.getItem(STORAGE_KEYS.CATEGORIES) || '[]');
       const updated = [...cats.filter(c => c.slug !== created.slug), created];
-      localStorage.setItem(STORAGE_KEYS.CATEGORIES, JSON.stringify(updated));
+      safeSetItem(STORAGE_KEYS.CATEGORIES, JSON.stringify(updated));
     }
     return created;
   },
@@ -774,7 +858,7 @@ export const apiService = {
     await fetchSafe(`/api/categories/${slug}`, { method: 'DELETE' });
     if (typeof window !== 'undefined') {
       const cats = JSON.parse(localStorage.getItem(STORAGE_KEYS.CATEGORIES) || '[]');
-      localStorage.setItem(STORAGE_KEYS.CATEGORIES, JSON.stringify(cats.filter(c => c.slug !== slug)));
+      safeSetItem(STORAGE_KEYS.CATEGORIES, JSON.stringify(cats.filter(c => c.slug !== slug)));
     }
     return true;
   },
@@ -783,7 +867,7 @@ export const apiService = {
     const remote = await fetchSafe('/api/tags');
     if (remote && Array.isArray(remote) && remote.length > 0) {
       if (typeof window !== 'undefined') {
-        localStorage.setItem(STORAGE_KEYS.TAGS, JSON.stringify(remote));
+        safeSetItem(STORAGE_KEYS.TAGS, JSON.stringify(remote));
       }
       return remote;
     }
@@ -806,7 +890,7 @@ export const apiService = {
     if (typeof window !== 'undefined') {
       const tags = JSON.parse(localStorage.getItem(STORAGE_KEYS.TAGS) || '[]');
       const updated = [...tags.filter(t => t.slug !== created.slug), created];
-      localStorage.setItem(STORAGE_KEYS.TAGS, JSON.stringify(updated));
+      safeSetItem(STORAGE_KEYS.TAGS, JSON.stringify(updated));
     }
     return created;
   },
@@ -815,7 +899,7 @@ export const apiService = {
     await fetchSafe(`/api/tags/${slug}`, { method: 'DELETE' });
     if (typeof window !== 'undefined') {
       const tags = JSON.parse(localStorage.getItem(STORAGE_KEYS.TAGS) || '[]');
-      localStorage.setItem(STORAGE_KEYS.TAGS, JSON.stringify(tags.filter(t => t.slug !== slug)));
+      safeSetItem(STORAGE_KEYS.TAGS, JSON.stringify(tags.filter(t => t.slug !== slug)));
     }
     return true;
   },
@@ -868,7 +952,7 @@ export const apiService = {
         created_at: new Date().toISOString()
       };
       orders.unshift(newOrder);
-      localStorage.setItem(STORAGE_KEYS.ORDERS, JSON.stringify(orders));
+      safeSetItem(STORAGE_KEYS.ORDERS, JSON.stringify(orders));
 
       // Generate shipments in localStorage if provided or fallback
       const shipments = JSON.parse(localStorage.getItem(STORAGE_KEYS.SHIPMENTS) || '[]');
@@ -911,7 +995,7 @@ export const apiService = {
           created_at: new Date().toISOString()
         });
       }
-      localStorage.setItem(STORAGE_KEYS.SHIPMENTS, JSON.stringify(shipments));
+      safeSetItem(STORAGE_KEYS.SHIPMENTS, JSON.stringify(shipments));
 
       const tx = JSON.parse(localStorage.getItem(STORAGE_KEYS.TRANSACTIONS) || '[]');
       tx.unshift({
@@ -923,7 +1007,7 @@ export const apiService = {
         payment_method: orderData.payment_method || 'Pix',
         created_at: new Date().toISOString()
       });
-      localStorage.setItem(STORAGE_KEYS.TRANSACTIONS, JSON.stringify(tx));
+      safeSetItem(STORAGE_KEYS.TRANSACTIONS, JSON.stringify(tx));
 
       if (orderData.items && Array.isArray(orderData.items)) {
         orderData.items.forEach(item => {
@@ -947,7 +1031,7 @@ export const apiService = {
     if (typeof window !== 'undefined') {
       const orders = JSON.parse(localStorage.getItem(STORAGE_KEYS.ORDERS) || '[]');
       const updated = orders.map(o => (o.id === id || String(o.id) === String(id) || o.order_number === id || (payload.order_number && o.order_number === payload.order_number)) ? { ...o, ...payload, ...(remote || {}) } : o);
-      localStorage.setItem(STORAGE_KEYS.ORDERS, JSON.stringify(updated));
+      safeSetItem(STORAGE_KEYS.ORDERS, JSON.stringify(updated));
       return remote || updated.find(o => o.id === id || String(o.id) === String(id) || o.order_number === id || (payload.order_number && o.order_number === payload.order_number));
     }
     return remote;
@@ -961,7 +1045,7 @@ export const apiService = {
     if (typeof window !== 'undefined') {
       const orders = JSON.parse(localStorage.getItem(STORAGE_KEYS.ORDERS) || '[]');
       const updated = orders.map(o => (o.id === id || String(o.id) === String(id) || o.order_number === id || (orderData?.order_number && o.order_number === orderData.order_number)) ? { ...o, ...orderData, ...(remote || {}) } : o);
-      localStorage.setItem(STORAGE_KEYS.ORDERS, JSON.stringify(updated));
+      safeSetItem(STORAGE_KEYS.ORDERS, JSON.stringify(updated));
       return remote || updated.find(o => o.id === id || String(o.id) === String(id) || o.order_number === id || (orderData?.order_number && o.order_number === orderData.order_number));
     }
     return remote;
@@ -975,14 +1059,14 @@ export const apiService = {
       const orders = JSON.parse(localStorage.getItem(STORAGE_KEYS.ORDERS) || '[]');
       const target = orders.find(o => o.id === id || o.order_number === id);
       const filtered = orders.filter(o => o.id !== id && o.order_number !== id);
-      localStorage.setItem(STORAGE_KEYS.ORDERS, JSON.stringify(filtered));
+      safeSetItem(STORAGE_KEYS.ORDERS, JSON.stringify(filtered));
 
       if (target) {
         const shipments = JSON.parse(localStorage.getItem(STORAGE_KEYS.SHIPMENTS) || '[]');
-        localStorage.setItem(STORAGE_KEYS.SHIPMENTS, JSON.stringify(shipments.filter(s => s.order_id !== target.id)));
+        safeSetItem(STORAGE_KEYS.SHIPMENTS, JSON.stringify(shipments.filter(s => s.order_id !== target.id)));
 
         const tx = JSON.parse(localStorage.getItem(STORAGE_KEYS.TRANSACTIONS) || '[]');
-        localStorage.setItem(STORAGE_KEYS.TRANSACTIONS, JSON.stringify(tx.filter(t => t.reference_order_id !== target.id && !t.description?.includes(target.order_number))));
+        safeSetItem(STORAGE_KEYS.TRANSACTIONS, JSON.stringify(tx.filter(t => t.reference_order_id !== target.id && !t.description?.includes(target.order_number))));
       }
     }
     return remote || { success: true, id };
@@ -1005,7 +1089,7 @@ export const apiService = {
       if (data.order && typeof window !== 'undefined') {
         const orders = JSON.parse(localStorage.getItem(STORAGE_KEYS.ORDERS) || '[]');
         const updated = orders.map(o => o.id === id ? { ...o, ...data.order } : o);
-        localStorage.setItem(STORAGE_KEYS.ORDERS, JSON.stringify(updated));
+        safeSetItem(STORAGE_KEYS.ORDERS, JSON.stringify(updated));
       }
       return data;
     } catch (err) {
@@ -1077,7 +1161,7 @@ export const apiService = {
       created_at: new Date().toISOString()
     };
     tx.unshift(newTx);
-    localStorage.setItem(STORAGE_KEYS.TRANSACTIONS, JSON.stringify(tx));
+    safeSetItem(STORAGE_KEYS.TRANSACTIONS, JSON.stringify(tx));
     return newTx;
   },
 
@@ -1102,7 +1186,7 @@ export const apiService = {
         }
         return p;
       });
-      localStorage.setItem(STORAGE_KEYS.PRODUCTS, JSON.stringify(updated));
+      safeSetItem(STORAGE_KEYS.PRODUCTS, JSON.stringify(updated));
       return remote || updated.find(p => p.code === code);
     }
     return remote;
@@ -1151,7 +1235,7 @@ export const apiService = {
           logistics_updated_by: updated_by
         };
       });
-      localStorage.setItem(STORAGE_KEYS.PRODUCTS, JSON.stringify(updated));
+      safeSetItem(STORAGE_KEYS.PRODUCTS, JSON.stringify(updated));
       return remote?.products || updated;
     }
     return remote?.products || [];
@@ -1213,7 +1297,7 @@ export const apiService = {
       body: JSON.stringify(settings)
     });
     if (typeof window !== 'undefined') {
-      localStorage.setItem(STORAGE_KEYS.LOGISTICS_SETTINGS, JSON.stringify(settings));
+      safeSetItem(STORAGE_KEYS.LOGISTICS_SETTINGS, JSON.stringify(settings));
     }
     return settings;
   },
@@ -1241,7 +1325,7 @@ export const apiService = {
         created_at: new Date().toISOString()
       };
       list.unshift(newRec);
-      localStorage.setItem(STORAGE_KEYS.RECIPIENTS, JSON.stringify(list));
+      safeSetItem(STORAGE_KEYS.RECIPIENTS, JSON.stringify(list));
       return newRec;
     }
     return remote;
@@ -1252,7 +1336,7 @@ export const apiService = {
     if (typeof window !== 'undefined') {
       const list = JSON.parse(localStorage.getItem(STORAGE_KEYS.RECIPIENTS) || '[]');
       const filtered = list.filter(r => r.id !== id);
-      localStorage.setItem(STORAGE_KEYS.RECIPIENTS, JSON.stringify(filtered));
+      safeSetItem(STORAGE_KEYS.RECIPIENTS, JSON.stringify(filtered));
     }
     return { success: true };
   },
@@ -1283,7 +1367,7 @@ export const apiService = {
     if (typeof window !== 'undefined') {
       const list = JSON.parse(localStorage.getItem(STORAGE_KEYS.SHIPMENTS) || '[]');
       const updated = list.map(s => s.id === id ? { ...s, status, updated_at: new Date().toISOString() } : s);
-      localStorage.setItem(STORAGE_KEYS.SHIPMENTS, JSON.stringify(updated));
+      safeSetItem(STORAGE_KEYS.SHIPMENTS, JSON.stringify(updated));
       return remote || updated.find(s => s.id === id);
     }
     return remote;
@@ -1302,7 +1386,7 @@ export const apiService = {
         status: ['separacao', 'embalagem', 'pronto_envio'].includes(s.status) ? 'enviado' : s.status,
         updated_at: new Date().toISOString()
       } : s);
-      localStorage.setItem(STORAGE_KEYS.SHIPMENTS, JSON.stringify(updated));
+      safeSetItem(STORAGE_KEYS.SHIPMENTS, JSON.stringify(updated));
       return remote || updated.find(s => s.id === id);
     }
     return remote;
@@ -1316,7 +1400,7 @@ export const apiService = {
     if (typeof window !== 'undefined') {
       const list = JSON.parse(localStorage.getItem(STORAGE_KEYS.SHIPMENTS) || '[]');
       const updated = list.map(s => s.id === id ? { ...s, ...shipmentData, updated_at: new Date().toISOString() } : s);
-      localStorage.setItem(STORAGE_KEYS.SHIPMENTS, JSON.stringify(updated));
+      safeSetItem(STORAGE_KEYS.SHIPMENTS, JSON.stringify(updated));
       return remote || updated.find(s => s.id === id);
     }
     return remote;
@@ -1329,7 +1413,7 @@ export const apiService = {
     if (typeof window !== 'undefined') {
       const list = JSON.parse(localStorage.getItem(STORAGE_KEYS.SHIPMENTS) || '[]');
       const filtered = list.filter(s => s.id !== id);
-      localStorage.setItem(STORAGE_KEYS.SHIPMENTS, JSON.stringify(filtered));
+      safeSetItem(STORAGE_KEYS.SHIPMENTS, JSON.stringify(filtered));
     }
     return remote || { success: true, id };
   },

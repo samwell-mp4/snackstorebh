@@ -5,7 +5,7 @@ import dotenv from 'dotenv';
 import path from 'path';
 import fs from 'fs';
 import { fileURLToPath } from 'url';
-import { pool, isConnected, lastConnectionError, initDatabase } from './db.js';
+import { pool, isConnected, lastConnectionError, initDatabase, onDatabaseConnected } from './db.js';
 import { perfumes } from '../src/perfumesData.js';
 import whatsappService from './services/whatsappService.js';
 
@@ -299,8 +299,14 @@ async function syncCatalogToDatabase(force = false) {
           stock = EXCLUDED.stock,
           min_stock = EXCLUDED.min_stock,
           gender = EXCLUDED.gender,
-          image = EXCLUDED.image,
-          images = EXCLUDED.images,
+          image = CASE
+            WHEN products.image LIKE '/api/media/%' OR products.image LIKE '/uploads/%' THEN products.image
+            ELSE EXCLUDED.image
+          END,
+          images = CASE
+            WHEN products.image LIKE '/api/media/%' OR products.image LIKE '/uploads/%' THEN products.images
+            ELSE EXCLUDED.images
+          END,
           tags = EXCLUDED.tags,
           description = EXCLUDED.description,
           long_description = EXCLUDED.long_description,
@@ -343,9 +349,12 @@ async function syncCatalogToDatabase(force = false) {
   }
 }
 
-// Initialize DB and sync
-initDatabase().then(() => {
+// Initialize DB and sync (also re-sync if DB connects after startup)
+onDatabaseConnected(() => {
   syncCatalogToDatabase(false);
+});
+initDatabase().then((res) => {
+  if (res?.success) syncCatalogToDatabase(false);
 });
 
 // Health and DB status
@@ -1737,8 +1746,38 @@ app.delete('/api/shipments/:id', async (req, res) => {
 });
 
 // ==========================================
-// BULK IMAGES UPLOAD API
+// PERSISTENT MEDIA STORAGE (PostgreSQL + Disk Fallback)
 // ==========================================
+
+app.get('/api/media/:id', async (req, res) => {
+  const { id } = req.params;
+  if (!id || !/^[a-zA-Z0-9._-]+$/.test(id)) {
+    return res.status(400).send('Invalid media ID');
+  }
+
+  if (isConnected) {
+    try {
+      const result = await pool.query('SELECT mime_type, data FROM media_files WHERE id = $1 LIMIT 1', [id]);
+      if (result.rows.length > 0) {
+        const file = result.rows[0];
+        res.setHeader('Content-Type', file.mime_type || 'image/webp');
+        res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+        return res.send(file.data);
+      }
+    } catch (err) {
+      console.warn('DB media read error:', err.message);
+    }
+  }
+
+  // Fallback: check local uploads folder
+  const diskPath = path.join(uploadsDir, id);
+  if (fs.existsSync(diskPath)) {
+    res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+    return res.sendFile(diskPath);
+  }
+
+  return res.status(404).send('Media not found');
+});
 
 app.post('/api/upload', async (req, res) => {
   try {
@@ -1753,34 +1792,51 @@ app.post('/api/upload', async (req, res) => {
       const item = images[i];
       let base64Data = '';
       let ext = 'webp';
+      let mimeType = 'image/webp';
 
-      if (typeof item === 'string') {
-        const match = item.match(/^data:image\/([a-zA-Z0-9+]+);base64,(.+)$/);
-        if (match) {
-          ext = match[1] === 'jpeg' ? 'jpg' : match[1];
-          base64Data = match[2];
-        } else if (item.startsWith('http://') || item.startsWith('https://') || item.startsWith('/')) {
-          uploadedUrls.push(item);
-          continue;
-        } else {
-          base64Data = item;
-        }
-      } else if (item && item.data) {
-        const match = item.data.match(/^data:image\/([a-zA-Z0-9+]+);base64,(.+)$/);
-        if (match) {
-          ext = match[1] === 'jpeg' ? 'jpg' : match[1];
-          base64Data = match[2];
-        } else {
-          base64Data = item.data;
-        }
+      const rawStr = typeof item === 'string' ? item : item?.data;
+      if (!rawStr) continue;
+
+      if (rawStr.startsWith('http://') || rawStr.startsWith('https://') || rawStr.startsWith('/')) {
+        uploadedUrls.push(rawStr);
+        continue;
+      }
+
+      const match = rawStr.match(/^data:(image\/([a-zA-Z0-9+.-]+));base64,(.+)$/);
+      if (match) {
+        mimeType = match[1];
+        ext = match[2] === 'jpeg' ? 'jpg' : match[2].replace(/[^a-z0-9]/gi, '');
+        base64Data = match[3];
+      } else {
+        base64Data = rawStr;
       }
 
       if (base64Data) {
         const buffer = Buffer.from(base64Data, 'base64');
-        const filename = `perfume-${Date.now()}-${Math.random().toString(36).substring(2, 8)}.${ext}`;
-        const filePath = path.join(uploadsDir, filename);
-        fs.writeFileSync(filePath, buffer);
-        uploadedUrls.push(`/uploads/${filename}`);
+        const mediaId = `perfume-${Date.now()}-${Math.random().toString(36).substring(2, 8)}.${ext}`;
+
+        let savedInDb = false;
+        if (isConnected) {
+          try {
+            await pool.query(
+              'INSERT INTO media_files (id, filename, mime_type, data, size_bytes) VALUES ($1, $2, $3, $4, $5) ON CONFLICT (id) DO NOTHING',
+              [mediaId, mediaId, mimeType, buffer, buffer.length]
+            );
+            savedInDb = true;
+          } catch (dbErr) {
+            console.warn('DB media save error, writing to disk:', dbErr.message);
+          }
+        }
+
+        // Also keep a disk copy as cache/fallback
+        try {
+          const filePath = path.join(uploadsDir, mediaId);
+          fs.writeFileSync(filePath, buffer);
+        } catch (diskErr) {
+          if (!savedInDb) throw diskErr;
+        }
+
+        uploadedUrls.push(savedInDb ? `/api/media/${mediaId}` : `/uploads/${mediaId}`);
       }
     }
 

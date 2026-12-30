@@ -19,36 +19,36 @@ export default function ResellerMetricsCards({
 
   const cardStyle = {
     backgroundColor: '#FFFFFF',
-    borderRadius: '16px',
-    padding: '20px 22px',
-    border: '1px solid #E2E8F0',
-    boxShadow: '0 2px 10px rgba(0, 0, 0, 0.02)',
+    borderRadius: '12px',
+    padding: '18px 20px',
+    border: '1px solid #E5E7EB',
     display: 'flex',
     flexDirection: 'column',
     justifyContent: 'space-between',
-    minHeight: '136px',
-    transition: 'transform 0.15s ease, box-shadow 0.15s ease'
+    minHeight: '124px',
+    textAlign: 'left',
+    width: '100%',
+    transition: 'border-color 0.15s ease'
   };
 
   const labelStyle = {
     fontSize: '12px',
     fontWeight: '600',
     color: '#64748B',
-    textTransform: 'uppercase',
-    letterSpacing: '0.6px',
     margin: 0,
     display: 'flex',
     alignItems: 'center',
-    justifyContent: 'space-between'
+    justifyContent: 'space-between',
+    width: '100%'
   };
 
   const valueStyle = {
-    fontSize: '28px',
-    fontWeight: '800',
-    color: '#0F172A',
+    fontSize: '26px',
+    fontWeight: '700',
+    color: '#111827',
     margin: '10px 0 4px 0',
     lineHeight: 1.15,
-    letterSpacing: '-0.5px'
+    letterSpacing: '-0.4px'
   };
 
   const subTextStyle = {
@@ -60,128 +60,118 @@ export default function ResellerMetricsCards({
     gap: '6px'
   };
 
-    return (
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
-          gap: '16px',
-          width: '100%'
-        }}
-        className="reseller-metrics-grid"
-      >
-        <style dangerouslySetInnerHTML={{ __html: `
-          @media (max-width: 640px) {
-            .reseller-metrics-grid {
-              grid-template-columns: repeat(2, 1fr) !important;
-              gap: 10px !important;
-            }
-            .reseller-metric-card {
-              padding: 14px 12px !important;
-              min-height: 120px !important;
-            }
-            .reseller-metric-value {
-              font-size: 20px !important;
-            }
-            .reseller-metric-label {
-              font-size: 11px !important;
-            }
+  return (
+    <div
+      style={{
+        display: 'grid',
+        gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))',
+        gap: '14px',
+        width: '100%'
+      }}
+      className="reseller-metrics-grid"
+    >
+      <style dangerouslySetInnerHTML={{ __html: `
+        @media (max-width: 640px) {
+          .reseller-metrics-grid {
+            grid-template-columns: repeat(2, 1fr) !important;
+            gap: 10px !important;
           }
-        `}} />
-        {/* CARD 1 — VENDAS */}
-        <div style={cardStyle} className="reseller-metric-card">
-          <div style={labelStyle} className="reseller-metric-label">
-            <span>Vendas</span>
-            <div style={{ width: '30px', height: '30px', borderRadius: '8px', backgroundColor: '#F8FAFC', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#0F172A' }}>
-              <DollarSign size={15} />
-            </div>
-          </div>
-          <div>
-            <div style={valueStyle} className="reseller-metric-value">{formatCurrency(salesMonth)}</div>
-            <div style={subTextStyle}>
-              <span>Neste mês</span>
-              {salesGrowthPercent !== null && (
-                <span
-                  style={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    fontSize: '10px',
-                    fontWeight: '700',
-                    color: salesGrowthPercent >= 0 ? '#166534' : '#991B1B',
-                    backgroundColor: salesGrowthPercent >= 0 ? '#DCFCE7' : '#FEE2E2',
-                    padding: '2px 5px',
-                    borderRadius: '999px',
-                    marginLeft: '2px'
-                  }}
-                >
-                  {salesGrowthPercent >= 0 ? <ArrowUpRight size={11} /> : <ArrowDownRight size={11} />}
-                  {salesGrowthPercent >= 0 ? `+${salesGrowthPercent}%` : `${salesGrowthPercent}%`}
-                </span>
-              )}
-            </div>
-          </div>
-        </div>
+          .reseller-metric-card {
+            padding: 14px 12px !important;
+            min-height: 112px !important;
+          }
+          .reseller-metric-value {
+            font-size: 20px !important;
+          }
+          .reseller-metric-label {
+            font-size: 11px !important;
+          }
+        }
+      `}} />
 
-        {/* CARD 2 — PEDIDOS */}
-        <div
-          style={{ ...cardStyle, cursor: 'pointer' }}
-          className="reseller-metric-card"
-          onClick={onOpenOrders}
-          role="button"
-          tabIndex={0}
-          title="Clique para ver Meus Pedidos"
-          onMouseEnter={(e) => { e.currentTarget.style.borderColor = '#CBD5E1'; }}
-          onMouseLeave={(e) => { e.currentTarget.style.borderColor = '#E2E8F0'; }}
-        >
-          <div style={labelStyle} className="reseller-metric-label">
-            <span>Pedidos</span>
-            <div style={{ width: '30px', height: '30px', borderRadius: '8px', backgroundColor: '#F8FAFC', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#0F172A' }}>
-              <ShoppingBag size={15} />
-            </div>
-          </div>
-          <div>
-            <div style={valueStyle} className="reseller-metric-value">{ordersTotal}</div>
-            <p style={subTextStyle}>
-              {ordersInProgress > 0 ? (
-                <span style={{ color: '#D97706', fontWeight: '700' }}>
-                  {ordersInProgress} em andamento
-                </span>
-              ) : (
-                'Todos concluídos'
-              )}
-            </p>
-          </div>
+      {/* Vendas no mês */}
+      <div style={cardStyle} className="reseller-metric-card">
+        <div style={labelStyle} className="reseller-metric-label">
+          <span>Vendas no mês</span>
+          <span style={{ color: '#475569' }}><DollarSign size={15} /></span>
         </div>
-
-        {/* CARD 3 — PRODUTOS VENDIDOS */}
-        <div style={cardStyle} className="reseller-metric-card">
-          <div style={labelStyle} className="reseller-metric-label">
-            <span>Produtos vendidos</span>
-            <div style={{ width: '30px', height: '30px', borderRadius: '8px', backgroundColor: '#F8FAFC', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#0F172A' }}>
-              <Package size={15} />
-            </div>
-          </div>
-          <div>
-            <div style={valueStyle} className="reseller-metric-value">{productsSoldMonth}</div>
-            <p style={subTextStyle}>Este mês</p>
-          </div>
-        </div>
-
-        {/* CARD 4 — MARGEM ESTIMADA */}
-        <div style={cardStyle} className="reseller-metric-card">
-          <div style={labelStyle} className="reseller-metric-label">
-            <span>Margem estimada</span>
-            <div style={{ width: '30px', height: '30px', borderRadius: '8px', backgroundColor: '#F8FAFC', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#166534' }}>
-              <TrendingUp size={15} />
-            </div>
-          </div>
-          <div>
-            <div style={{ ...valueStyle, color: '#166534' }} className="reseller-metric-value">{formatCurrency(estimatedMargin)}</div>
-            <p style={subTextStyle}>
-              {estimatedMargin > 0 ? 'Lucro na revenda' : 'Acompanhe com as vendas'}
-            </p>
+        <div>
+          <div style={valueStyle} className="reseller-metric-value">{formatCurrency(salesMonth)}</div>
+          <div style={subTextStyle}>
+            <span>Total faturado</span>
+            {salesGrowthPercent !== null && (
+              <span
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  fontSize: '11px',
+                  fontWeight: '600',
+                  color: salesGrowthPercent >= 0 ? '#166534' : '#B91C1C',
+                  backgroundColor: salesGrowthPercent >= 0 ? '#ECFDF3' : '#FEF2F2',
+                  padding: '1px 6px',
+                  borderRadius: '4px'
+                }}
+              >
+                {salesGrowthPercent >= 0 ? <ArrowUpRight size={11} /> : <ArrowDownRight size={11} />}
+                {salesGrowthPercent >= 0 ? `+${salesGrowthPercent}%` : `${salesGrowthPercent}%`}
+              </span>
+            )}
           </div>
         </div>
       </div>
-    );
-  }
+
+      {/* Pedidos (clicável e acessível por teclado) */}
+      <button
+        type="button"
+        style={{ ...cardStyle, cursor: 'pointer', fontFamily: 'inherit' }}
+        className="reseller-metric-card"
+        onClick={onOpenOrders}
+        onMouseEnter={(e) => { e.currentTarget.style.borderColor = '#1E3A1A'; }}
+        onMouseLeave={(e) => { e.currentTarget.style.borderColor = '#E5E7EB'; }}
+      >
+        <div style={labelStyle} className="reseller-metric-label">
+          <span>Pedidos</span>
+          <span style={{ color: '#475569' }}><ShoppingBag size={15} /></span>
+        </div>
+        <div>
+          <div style={valueStyle} className="reseller-metric-value">{ordersTotal}</div>
+          <p style={subTextStyle}>
+            {ordersInProgress > 0 ? (
+              <span style={{ color: '#B45309', fontWeight: '600' }}>
+                {ordersInProgress} em andamento
+              </span>
+            ) : (
+              'Nenhum pendente'
+            )}
+          </p>
+        </div>
+      </button>
+
+      {/* Unidades vendidas */}
+      <div style={cardStyle} className="reseller-metric-card">
+        <div style={labelStyle} className="reseller-metric-label">
+          <span>Unidades no mês</span>
+          <span style={{ color: '#475569' }}><Package size={15} /></span>
+        </div>
+        <div>
+          <div style={valueStyle} className="reseller-metric-value">{productsSoldMonth}</div>
+          <p style={subTextStyle}>Frascos pedidos</p>
+        </div>
+      </div>
+
+      {/* Margem estimada */}
+      <div style={cardStyle} className="reseller-metric-card">
+        <div style={labelStyle} className="reseller-metric-label">
+          <span>Margem estimada</span>
+          <span style={{ color: '#166534' }}><TrendingUp size={15} /></span>
+        </div>
+        <div>
+          <div style={{ ...valueStyle, color: '#166534' }} className="reseller-metric-value">{formatCurrency(estimatedMargin)}</div>
+          <p style={subTextStyle}>
+            {estimatedMargin > 0 ? 'Sobre preço sugerido' : 'Calculada a cada pedido'}
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}

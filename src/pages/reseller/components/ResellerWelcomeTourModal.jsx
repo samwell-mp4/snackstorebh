@@ -10,58 +10,58 @@ export default function ResellerWelcomeTourModal({ isOpen, onClose, userName, on
   const slides = [
     {
       step: 1,
-      badge: '👑 ACESSO VIP LIBERADO',
-      badgeColor: '#b45309',
-      badgeBg: '#fef3c7',
-      title: 'Bem-vindo ao seu Portal de Revenda Snack Store!',
-      subtitle: `Olá, ${userName || 'Revendedor VIP'}! Seu cadastro foi concluído e sua conta agora possui acesso oficial de atacado.`,
-      icon: <Crown size={42} color="var(--snack-gold)" />,
+      badge: 'Conta de atacado ativa',
+      badgeColor: '#92400E',
+      badgeBg: '#FEF3C7',
+      title: 'Bem-vindo ao portal de revenda Snack Store',
+      subtitle: `${userName || 'Revendedor'}, sua conta já está liberada com tabela de atacado.`,
+      icon: <Crown size={32} color="var(--snack-gold)" />,
       highlights: [
-        { title: 'Margens de 80% a 120%', desc: 'Compre perfumes a partir de R$ 45,92 e venda de R$ 74,90 a R$ 99,90.' },
-        { title: 'Mais de 350 Fragrâncias em Estoque', desc: 'Brand Collection 25ml, Árabes (Lattafa, Armaf, Afnan) e miniaturas femininas e masculinas.' },
-        { title: 'Preço Direto de Distribuidora', desc: 'Sem intermediários, com suporte comercial diário pelo WhatsApp.' }
+        { title: 'Tabela de atacado direta', desc: 'Compre miniaturas a partir de R$ 45,92 com preço sugerido de venda entre R$ 74,90 e R$ 99,90.' },
+        { title: 'Mais de 350 fragrâncias', desc: 'Brand Collection 25ml e linha árabe (Lattafa, Armaf e Afnan) em opções femininas, masculinas e unissex.' },
+        { title: 'Atendimento comercial em BH', desc: 'Suporte direto pelo WhatsApp para dúvidas de estoque e envio.' }
       ]
     },
     {
       step: 2,
-      badge: '🛍️ COMPRAS E PEDIDOS EM 1 CLIQUE',
+      badge: 'Catálogo e pedidos',
       badgeColor: '#166534',
-      badgeBg: '#dcfce7',
-      title: 'Você Já Está na Aba "Catálogo & Pedidos"',
-      subtitle: 'Aqui você encontra tudo o que precisa para abastecer seu estoque ou vender sob encomenda.',
-      icon: <ShoppingBag size={42} color="#166534" />,
+      badgeBg: '#DCFCE7',
+      title: 'Monte seus pedidos na aba Catálogo',
+      subtitle: 'Consulte preços de revenda, estoque local e adicione itens em lote.',
+      icon: <ShoppingBag size={32} color="#166534" />,
       highlights: [
-        { title: 'Seleção em Massa de Fragrâncias', desc: 'Marque vários perfumes de uma vez usando as caixas de seleção e crie um pedido unificado.' },
-        { title: 'Estoque Sincronizado em Tempo Real', desc: 'Saiba exatamente quantas unidades estão disponíveis para pronta entrega imediata em BH.' },
-        { title: 'Filtros Inteligentes por Marca e Gênero', desc: 'Encontre rapidamente Dior, Chanel, Carolina Herrera, Versace e coleções árabes.' }
+        { title: 'Seleção em lote', desc: 'Marque vários perfumes de uma vez e gere um pedido único.' },
+        { title: 'Estoque local atualizado', desc: 'Veja quantas unidades estão disponíveis para pronta entrega em Belo Horizonte.' },
+        { title: 'Filtros por marca e gênero', desc: 'Busque por nome, código SKU, marca ou faixa de margem.' }
       ]
     },
     {
       step: 3,
-      badge: '📦 DROPSHIPPING & MULTI-CLIENTES',
-      badgeColor: '#4338ca',
-      badgeBg: '#e0e7ff',
-      title: 'Venda Sem Precisar de Estoque Físico em Casa!',
-      subtitle: 'Nossa estrutura de Fulfillment faz todo o trabalho logístico pesado para você.',
-      icon: <Package size={42} color="#4338ca" />,
+      badge: 'Envio direto e multi-destinos',
+      badgeColor: '#1E3A1A',
+      badgeBg: '#E6F0E4',
+      title: 'Despache direto para seus clientes',
+      subtitle: 'Se preferir não manter estoque em casa, enviamos direto ao comprador final.',
+      icon: <Package size={32} color="#1E3A1A" />,
       highlights: [
-        { title: 'Embalagem 100% Neutra', desc: 'Despachamos para seu cliente final sem nenhuma etiqueta ou menção à Snack Store BH. O cliente acha que você mesmo enviou!' },
-        { title: 'Múltiplos Destinatários em 1 Único Pedido', desc: 'Comprou 5 ou mais frascos? Você pode dividir a entrega para 2 ou mais clientes com endereços diferentes!' },
-        { title: 'Rastreamento Completo', desc: 'Você recebe o código de rastreio de cada pacote para repassar aos seus compradores.' }
+        { title: 'Embalagem neutra', desc: 'Enviamos sem etiqueta da Snack Store e sem valores de atacado na embalagem.' },
+        { title: 'Vários endereços no mesmo pedido', desc: 'Em pedidos a partir de 5 unidades, você pode dividir a entrega entre diferentes destinatários.' },
+        { title: 'Rastreio por remessa', desc: 'Cada pacote gera seu próprio código de rastreamento para repassar ao cliente.' }
       ]
     },
     {
       step: 4,
-      badge: '⚡ PRAZOS E LOGÍSTICA INTELIGENTE',
-      badgeColor: '#9a3412',
-      badgeBg: '#ffedd5',
-      title: 'Modalidades de Frete Sob Medida para Seu Lucro',
-      subtitle: 'Escolha a velocidade ideal para cada cliente ou aproveite descontos adicionais por volume.',
-      icon: <Zap size={42} color="#ea580c" />,
+      badge: 'Prazos e entrega',
+      badgeColor: '#9A3412',
+      badgeBg: '#FFEDD5',
+      title: 'Escolha o prazo conforme a urgência',
+      subtitle: 'Combine pronta entrega em BH com encomendas programadas de menor custo.',
+      icon: <Zap size={32} color="#C2410C" />,
       highlights: [
-        { title: '⚡ Expresso BH (1 a 6 horas)', desc: 'Motoboy rápido em toda Belo Horizonte e Região Metropolitana. Perfeito para vendas imediatas.' },
-        { title: '📦 Programado (7 dias)', desc: 'Para clientes que podem esperar alguns dias, com preço de custo ainda menor.' },
-        { title: '💰 Econômico (15 dias)', desc: 'A modalidade com o maior lucro líquido por frasco do mercado para pedidos programados.' }
+        { title: 'Expresso BH (1 a 6 horas)', desc: 'Motoboy em Belo Horizonte e região com frete fixo de R$ 14,90.' },
+        { title: 'Programado (até 7 dias úteis)', desc: 'Mais variedade de fragrâncias com custo reduzido.' },
+        { title: 'Econômico (até 15 dias úteis)', desc: 'Menor custo por unidade para reposições planejadas.' }
       ]
     }
   ];
@@ -94,10 +94,10 @@ export default function ResellerWelcomeTourModal({ isOpen, onClose, userName, on
         boxShadow: '0 25px 60px rgba(0,0,0,0.4), 0 0 0 1px rgba(196,161,90,0.25)',
         overflow: 'hidden', position: 'relative', display: 'flex', flexDirection: 'column'
       }}>
-        {/* Top Gradient Header */}
+        {/* Top Header */}
         <div style={{
-          background: 'linear-gradient(135deg, var(--snack-green-dark) 0%, #0d1a0b 100%)',
-          padding: '24px 28px', color: '#ffffff', position: 'relative'
+          backgroundColor: '#142411',
+          padding: '22px 26px', color: '#ffffff', position: 'relative'
         }}>
           <button
             onClick={onClose}
@@ -128,8 +128,8 @@ export default function ResellerWelcomeTourModal({ isOpen, onClose, userName, on
               }}>
                 {currentSlide.badge}
               </span>
-              <div style={{ fontSize: '11px', color: 'rgba(255,255,255,0.6)', fontWeight: '600' }}>
-                Passo {currentStep} de {totalSteps} • Tour de Iniciação
+              <div style={{ fontSize: '11px', color: 'rgba(255,255,255,0.65)', fontWeight: '600' }}>
+                Passo {currentStep} de {totalSteps}
               </div>
             </div>
           </div>

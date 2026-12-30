@@ -1,28 +1,41 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, Suspense, lazy } from 'react';
 import { Routes, Route, Link, useNavigate, useLocation } from 'react-router-dom';
 import { ShoppingBag, Search, Check, Menu, X, User, Shield, Users, Truck, Box, Sparkles, QrCode, Copy, CheckCheck, Loader2, MapPin, Phone, AlertCircle, CreditCard, ChevronRight, ArrowRight, ArrowLeft } from 'lucide-react';
 import { perfumes } from './perfumesData';
 import Home from './pages/Home';
-import CategoryPage from './pages/CategoryPage';
-import ProductPage from './pages/ProductPage';
 import { SeoHead } from './components/SeoHead';
-import SeoLandingPage from './pages/SeoLandingPage';
 import { seoPages } from './seoPagesData';
-import LegalPage from './pages/LegalPage';
-import Cidades from './pages/Cidades';
-import BrandCollectionCatalogo from './pages/BrandCollectionCatalogo';
-import BrandCollectionEquivalencias from './pages/BrandCollectionEquivalencias';
-import AtacadoRevenda from './pages/AtacadoRevenda';
-import BlogHub from './pages/BlogHub';
-import ArticlePage from './pages/ArticlePage';
-import AdminDashboard from './pages/admin/AdminDashboard';
-import LoginPage from './pages/auth/LoginPage';
-import CustomerPortal from './pages/customer/CustomerPortal';
-import ResellerDashboard from './pages/reseller/ResellerDashboard';
-import MultiRecipientModal from './components/MultiRecipientModal';
 import { useAuth } from './context/AuthContext';
 import { useStoreData } from './context/StoreDataContext';
 import { apiService } from './services/api';
+
+// Route-level code splitting for faster initial page load
+const CategoryPage = lazy(() => import('./pages/CategoryPage'));
+const ProductPage = lazy(() => import('./pages/ProductPage'));
+const SeoLandingPage = lazy(() => import('./pages/SeoLandingPage'));
+const LegalPage = lazy(() => import('./pages/LegalPage'));
+const Cidades = lazy(() => import('./pages/Cidades'));
+const BrandCollectionCatalogo = lazy(() => import('./pages/BrandCollectionCatalogo'));
+const BrandCollectionEquivalencias = lazy(() => import('./pages/BrandCollectionEquivalencias'));
+const AtacadoRevenda = lazy(() => import('./pages/AtacadoRevenda'));
+const BlogHub = lazy(() => import('./pages/BlogHub'));
+const ArticlePage = lazy(() => import('./pages/ArticlePage'));
+const AdminDashboard = lazy(() => import('./pages/admin/AdminDashboard'));
+const LoginPage = lazy(() => import('./pages/auth/LoginPage'));
+const CustomerPortal = lazy(() => import('./pages/customer/CustomerPortal'));
+const ResellerDashboard = lazy(() => import('./pages/reseller/ResellerDashboard'));
+const MultiRecipientModal = lazy(() => import('./components/MultiRecipientModal'));
+
+function RouteLoader() {
+  return (
+    <div style={{ minHeight: '60vh', display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: 'var(--snack-cream)' }} role="status" aria-label="Carregando página">
+      <div style={{ display: 'flex', alignItems: 'center', gap: '10px', color: 'var(--snack-green-dark)', fontSize: '13px', fontWeight: '600' }}>
+        <Loader2 size={18} className="animate-spin" />
+        <span>Carregando...</span>
+      </div>
+    </div>
+  );
+}
 
 const WHATSAPP_NUMBER = "553175650503"; // Número comercial BH
 
@@ -947,6 +960,7 @@ export default function App() {
           </button>
         </main>
       ) : (
+        <Suspense fallback={<RouteLoader />}>
         <Routes>
           <Route path="/" element={<Home perfumes={activePerfumes} addToCart={addToCart} />} />
           <Route path="/produto/:slug" element={<ProductPage perfumes={activePerfumes} addToCart={addToCart} />} />
@@ -987,6 +1001,7 @@ export default function App() {
             </main>
           } />
         </Routes>
+        </Suspense>
       )}
 
       {/* Sacola / Carrinho Lateral */}
@@ -1977,18 +1992,22 @@ export default function App() {
       </footer>
 
       {/* Fulfillment / Multi-Recipient Modal */}
-      <MultiRecipientModal
-        isOpen={isMultiRecipientOpen}
-        onClose={() => setIsMultiRecipientOpen(false)}
-        cart={cart}
-        distribution={distribution}
-        onSaveDistribution={newDist => {
-          setDistribution(newDist);
-          setFulfillmentMode('multi_recipient');
-        }}
-        neutralPacking={neutralPacking}
-        setNeutralPacking={setNeutralPacking}
-      />
+      {isMultiRecipientOpen && (
+        <Suspense fallback={null}>
+          <MultiRecipientModal
+            isOpen={isMultiRecipientOpen}
+            onClose={() => setIsMultiRecipientOpen(false)}
+            cart={cart}
+            distribution={distribution}
+            onSaveDistribution={newDist => {
+              setDistribution(newDist);
+              setFulfillmentMode('multi_recipient');
+            }}
+            neutralPacking={neutralPacking}
+            setNeutralPacking={setNeutralPacking}
+          />
+        </Suspense>
+      )}
 
       {/* Modal PIX Mercado Pago Direto na Tela */}
       {pixModalData && (
