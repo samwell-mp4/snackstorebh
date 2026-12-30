@@ -158,7 +158,7 @@ export default function ProductPage({ perfumes, addToCart }) {
 
     const modalityLabel = selectedShipping?.is_fixed
       ? '⚡ Entrega Expressa BH (1 a 6h • R$ 14,90)'
-      : (selectedShipping ? `${selectedShipping.company?.name || 'Melhor Envio'} - ${selectedShipping.name}` : '⚡ Entrega Padrão');
+      : (selectedShipping ? `${selectedShipping.company?.name || 'SuperFrete'} - ${selectedShipping.name}` : '⚡ Entrega Padrão');
 
     addToCart(product, {
       modality: selectedShipping?.is_fixed ? 'expresso' : selectedModality,
@@ -502,7 +502,7 @@ export default function ProductPage({ perfumes, addToCart }) {
                     </div>
                   )}
 
-                  {/* CALCULADOR DE FRETE: 2 OPÇÕES (BH FIXO R$ 14,90 + MELHOR ENVIO) */}
+                  {/* CALCULADOR DE FRETE: BH FIXO R$ 14,90 OU SUPERFRETE PARA DEMAIS REGIÕES */}
                   <div style={{
                     backgroundColor: '#F8FAFC',
                     border: '1px solid #E2E8F0',
@@ -517,7 +517,7 @@ export default function ProductPage({ perfumes, addToCart }) {
                       </span>
                     </div>
                     <p style={{ margin: '0 0 12px 0', fontSize: '12px', color: '#64748B' }}>
-                      Entrega expressa em BH e envio para todo o Brasil via Melhor Envio
+                      Frete fixo em BH (R$ 14,90) e envio para todo o Brasil via SuperFrete
                     </p>
 
                     <div style={{ display: 'flex', gap: '8px', marginBottom: '8px' }}>
@@ -580,47 +580,49 @@ export default function ProductPage({ perfumes, addToCart }) {
                     {shippingResult && (
                       <div style={{ marginTop: '14px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
                         
-                        {/* OPÇÃO 1: ENTREGA FIXA EM BELO HORIZONTE E REGIÃO R$ 14,90 */}
-                        <div
-                          onClick={() => setSelectedShipping(shippingResult.local_delivery)}
-                          style={{
-                            backgroundColor: selectedShipping?.id === shippingResult.local_delivery?.id ? 'rgba(22, 101, 52, 0.05)' : '#FFFFFF',
-                            border: selectedShipping?.id === shippingResult.local_delivery?.id ? '2px solid #166534' : '1px solid #CBD5E1',
-                            borderRadius: '10px',
-                            padding: '12px 14px',
-                            display: 'flex',
-                            justifyContent: 'space-between',
-                            alignItems: 'center',
-                            cursor: 'pointer',
-                            boxShadow: '0 1px 3px rgba(0,0,0,0.02)'
-                          }}
-                        >
-                          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                            <div style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: selectedShipping?.id === shippingResult.local_delivery?.id ? '#166534' : '#CBD5E1' }} />
-                            <div>
-                              <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                                <span style={{ fontSize: '13px', fontWeight: '800', color: '#0F172A' }}>
-                                  Entrega em Belo Horizonte e Região
-                                </span>
-                                <span style={{ fontSize: '9px', backgroundColor: '#DCFCE7', color: '#166534', padding: '2px 6px', borderRadius: '4px', fontWeight: '800' }}>
-                                  ⚡ EXPRESSO BH (1 A 6 HORAS)
-                                </span>
-                              </div>
-                              <div style={{ fontSize: '11px', color: '#166534', fontWeight: '700', marginTop: '2px' }}>
-                                Motoboy / Pronta Entrega • Chega em 1 a 6 horas
+                        {/* OPÇÃO 1: SOMENTE PARA BELO HORIZONTE E REGIÃO (FIXO R$ 14,90) */}
+                        {shippingResult.is_bh_region && shippingResult.local_delivery && (
+                          <div
+                            onClick={() => setSelectedShipping(shippingResult.local_delivery)}
+                            style={{
+                              backgroundColor: selectedShipping?.id === shippingResult.local_delivery?.id ? 'rgba(22, 101, 52, 0.05)' : '#FFFFFF',
+                              border: selectedShipping?.id === shippingResult.local_delivery?.id ? '2px solid #166534' : '1px solid #CBD5E1',
+                              borderRadius: '10px',
+                              padding: '12px 14px',
+                              display: 'flex',
+                              justifyContent: 'space-between',
+                              alignItems: 'center',
+                              cursor: 'pointer',
+                              boxShadow: '0 1px 3px rgba(0,0,0,0.02)'
+                            }}
+                          >
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                              <div style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: selectedShipping?.id === shippingResult.local_delivery?.id ? '#166534' : '#CBD5E1' }} />
+                              <div>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                                  <span style={{ fontSize: '13px', fontWeight: '800', color: '#0F172A' }}>
+                                    Entrega em Belo Horizonte e Região
+                                  </span>
+                                  <span style={{ fontSize: '9px', backgroundColor: '#DCFCE7', color: '#166534', padding: '2px 6px', borderRadius: '4px', fontWeight: '800' }}>
+                                    ⚡ EXPRESSO BH (1 A 6 HORAS)
+                                  </span>
+                                </div>
+                                <div style={{ fontSize: '11px', color: '#166534', fontWeight: '700', marginTop: '2px' }}>
+                                  Motoboy / Pronta Entrega • Chega em 1 a 6 horas
+                                </div>
                               </div>
                             </div>
-                          </div>
-                          <div style={{ textAlign: 'right' }}>
-                            <div style={{ fontSize: '14px', fontWeight: '800', color: '#166534' }}>
-                              R$ 14,90
+                            <div style={{ textAlign: 'right' }}>
+                              <div style={{ fontSize: '14px', fontWeight: '800', color: '#166534' }}>
+                                R$ 14,90
+                              </div>
+                              <div style={{ fontSize: '10px', color: '#64748B' }}>Fixo BH</div>
                             </div>
-                            <div style={{ fontSize: '10px', color: '#64748B' }}>Fixo BH</div>
                           </div>
-                        </div>
+                        )}
 
-                        {/* OPÇÃO 2: COTAÇÕES REAIS DO MELHOR ENVIO (SEDEX, PAC, JADLOG, LOGGI) */}
-                        {shippingResult.quotes?.map((quote) => {
+                        {/* OPÇÃO 2: COTAÇÕES REAIS DO SUPERFRETE (SEDEX, PAC, MINI ENVIOS, JADLOG, LOGGI) */}
+                        {!shippingResult.is_bh_region && shippingResult.quotes?.map((quote) => {
                           const isSelected = selectedShipping?.id === quote.id;
                           return (
                             <div

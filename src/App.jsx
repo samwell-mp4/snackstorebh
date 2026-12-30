@@ -267,14 +267,18 @@ export default function App() {
       } else {
         const calcRes = await apiService.calculateShipping(clean, totalQuantity || 1, totalCart || 79.9);
         if (calcRes && calcRes.quotes && calcRes.quotes.length > 0) {
-          const quotesList = calcRes.quotes.map(q => ({
-            id: String(q.id || q.name),
-            name: `${q.company?.name ? q.company.name + ' - ' : ''}${q.name}`,
-            price: parseFloat(q.price) || 0,
-            delivery_time: `${q.delivery_time} dias úteis`,
-            carrier: q.company?.name || 'Transportadora',
-            badge: `📦 ${q.delivery_time} dias`
-          }));
+          const quotesList = calcRes.quotes.map(q => {
+            const days = parseInt(q.delivery_time, 10);
+            const timeLabel = days === 1 ? '1 dia útil' : `${q.delivery_time} dias úteis`;
+            return {
+              id: String(q.id || q.name),
+              name: `${q.company?.name ? q.company.name + ' - ' : ''}${q.name}`,
+              price: parseFloat(q.price) || 0,
+              delivery_time: timeLabel,
+              carrier: q.company?.name || 'SuperFrete',
+              badge: `📦 ${timeLabel}`
+            };
+          });
           setAvailableShippingQuotes(quotesList);
           setShippingQuotesPage(1);
           setSelectedShippingQuote(quotesList[0]);
@@ -395,49 +399,96 @@ export default function App() {
     }
   };
 
-  // 1. Pagamento Direto com PIX Mercado Pago (QR Code na Tela)
+  // Poll real-time Pix payment status while Pix modal is open
+  useEffect(() => {
+    if (!pixModalData || pixModalData.paid) return;
+    const targetId = pixModalData.order_id || pixModalData.order_number;
+    if (!targetId) return;
+
+    const interval = setInterval(async () => {
+      try {
+        const statusRes = await apiService.checkOrderPaymentStatus(targetId);
+        if (statusRes?.paid) {
+          setPixModalData(prev => prev ? { ...prev, paid: true } : null);
+          clearInterval(interval);
+        }
+      } catch (e) {}
+    }, 5000);
+
+    return () => clearInterval(interval);
+  }, [pixModalData?.order_id, pixModalData?.order_number, pixModalData?.paid]);
+
+  // 1. Pagamento Direto com PIX Mercado Pago (QR Code Real na Tela)
   const checkoutMercadoPagoPix = async () => {
     if (!validateAddressForm()) return;
     setIsCheckoutLoading(true);
     try {
       const order = await handleCreateOrderRecord('Mercado Pago (PIX)');
       const orderId = order?.id || order?.order_number;
-      
-      let pixRes = null;
-      if (orderId) {
-        try {
-          pixRes = await apiService.generateOrderPix(orderId);
-        } catch (pErr) {
-          console.warn('Erro ao gerar Pix no MP:', pErr);
-        }
+
+      if (!orderId) {
+        alert('Não foi possível registrar seu pedido no servidor. Tente novamente em instantes.');
+        return;
       }
 
-      const pixCode = pixRes?.pix_code || order?.pix_code || `00020126580014br.gov.bcb.pix0136${order?.order_number || 'SNK-BH'}520400005303986540${finalOrderTotal.toFixed(2)}5802BR5914SNACK STORE BH6009BELO HORIZONTE62070503***6304`;
-      const qrBase64 = pixRes?.pix_qr_code_base64 || order?.pix_qr_code_base64 || '';
+      const pixRes = await apiService.generateOrderPix(orderId);
 
-      setPixModalData({
-        order_id: order?.id,
-        order_number: order?.order_number || ('SNK-' + Math.floor(1000 + Math.random() * 9000)),
-        total_amount: finalOrderTotal,
-        shipping_fee: shippingFee,
-        shipping_carrier: selectedShippingQuote?.name,
-        address: getFullAddressString(),
-        customer_name: checkoutForm.name,
-        customer_phone: checkoutForm.phone,
-        customer_email: checkoutForm.email,
-        pix_code: pixCode,
-        pix_qr_code_base64: qrBase64
-      });
-
-      if (typeof window.fbq === 'function') {
-        window.fbq('track', 'InitiateCheckout', {
-          content_ids: cart.map(item => item.code),
-          content_type: 'product',
-          value: finalOrderTotal,
-          currency: 'BRL',
-          num_items: totalQuantity
+      if (pixRes?.success && pixRes?.pix_code) {
+        setPixModalData({
+          order_id: order?.id,
+          order_number: order?.order_number || String(orderId),
+          total_amount: finalOrderTotal,
+          shipping_fee: shippingFee,
+          shipping_carrier: selectedShippingQuote?.name,
+          address: getFullAddressString(),
+          customer_name: checkoutForm.name,
+          customer_phone: checkoutForm.phone,
+          customer_email: checkoutForm.email,
+          pix_code: pixRes.pix_code,
+          pix_qr_code_base64: pixRes.pix_qr_code_base64 || '',
+          paid: false
         });
+
+        if (typeof window.fbq === 'function') {
+          window.fbq('track', 'InitiateCheckout', {
+            content_ids: cart.map(item => item.code),
+            content_type: 'product',
+            value: finalOrderTotal,
+            currency: 'BRL',
+            num_items: totalQuantity
+          });
+        }
+        return;
       }
+
+      // Nunca exibir QR Code falso/inválido: se o Pix direto falhar, redireciona para o Checkout Pro oficial do Mercado Pago
+      console.warn('Pix direto indisponível:', pixRes?.error);
+      try {
+        const prefRes = await fetch('/api/checkout/preference', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            items: cart,
+            shipping_fee: shippingFee,
+            shipping_carrier: selectedShippingQuote?.name,
+            order_id: order?.id,
+            order_number: order?.order_number,
+            customer: {
+              ...checkoutForm,
+              address: getFullAddressString()
+            }
+          })
+        });
+        const prefData = await prefRes.json();
+        if (prefData?.init_point) {
+          window.location.href = prefData.init_point;
+          return;
+        }
+      } catch (prefErr) {
+        console.warn('Erro ao abrir Checkout Pro MP:', prefErr);
+      }
+
+      alert(pixRes?.error || 'Não foi possível gerar o QR Code Pix oficial do Mercado Pago. Tente novamente ou finalize pelo WhatsApp.');
     } catch (e) {
       alert("Erro ao processar pagamento via PIX: " + e.message);
     } finally {
@@ -1975,13 +2026,24 @@ export default function App() {
 
             {/* Total value callout */}
             <div style={{ backgroundColor: '#f0fdf4', border: '1px solid #bbf7d0', borderRadius: '12px', padding: '14px', textAlign: 'center', marginBottom: '20px' }}>
-              <span style={{ fontSize: '12px', color: '#166534', fontWeight: '600', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Valor Total a Pagar</span>
-              <div style={{ fontSize: '28px', fontWeight: '900', color: '#15803d', marginTop: '2px' }}>
-                R$ {parseFloat(pixModalData.total_amount).toFixed(2)}
-              </div>
-              <div style={{ fontSize: '11px', color: '#166534', marginTop: '4px' }}>
-                Inclui frete via <strong>{pixModalData.shipping_carrier || 'Entrega Expressa'}</strong> ({pixModalData.shipping_fee === 0 ? 'Grátis' : `R$ ${pixModalData.shipping_fee?.toFixed(2)}`})
-              </div>
+              {pixModalData.paid ? (
+                <div>
+                  <div style={{ fontSize: '18px', fontWeight: '900', color: '#15803d' }}>✅ Pagamento PIX Aprovado!</div>
+                  <div style={{ fontSize: '12px', color: '#166534', marginTop: '4px' }}>
+                    Seu pedido #{pixModalData.order_number} já foi confirmado e entrará em separação.
+                  </div>
+                </div>
+              ) : (
+                <>
+                  <span style={{ fontSize: '12px', color: '#166534', fontWeight: '600', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Valor Total a Pagar</span>
+                  <div style={{ fontSize: '28px', fontWeight: '900', color: '#15803d', marginTop: '2px' }}>
+                    R$ {parseFloat(pixModalData.total_amount).toFixed(2)}
+                  </div>
+                  <div style={{ fontSize: '11px', color: '#166534', marginTop: '4px' }}>
+                    Inclui frete via <strong>{pixModalData.shipping_carrier || 'Entrega Expressa'}</strong> ({pixModalData.shipping_fee === 0 ? 'Grátis' : `R$ ${pixModalData.shipping_fee?.toFixed(2)}`})
+                  </div>
+                </>
+              )}
             </div>
 
             {/* QR Code */}

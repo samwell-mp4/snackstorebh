@@ -389,7 +389,7 @@ export default function ResellerNewOrderModal({
       return;
     }
 
-    // Fora de BH: calcular via Melhor Envio / Correios
+    // Fora de BH: calcular via SuperFrete (Correios, Jadlog, Loggi)
     setIsCalculatingShipping(true);
     try {
       const res = await apiService.calculateShipping(cleanCep, totalUnits, subtotalWholesale);
@@ -438,7 +438,7 @@ export default function ResellerNewOrderModal({
       return;
     }
 
-    // Fora de BH: consulta Melhor Envio
+    // Fora de BH: consulta SuperFrete
     setMultiShipments(prev => {
       const copy = [...prev];
       copy[shipIndex] = { ...copy[shipIndex], is_calculating: true };
@@ -2085,11 +2085,11 @@ export default function ResellerNewOrderModal({
                               </button>
                             </div>
 
-                            {/* Cotações do Melhor Envio para este Destinatário (se fora de BH) */}
+                            {/* Cotações da SuperFrete para este Destinatário (se fora de BH) */}
                             {Array.isArray(s.shipping_quotes) && s.shipping_quotes.length > 0 && (
                               <div style={{ backgroundColor: '#F0FDF4', border: '1px solid #BBF7D0', borderRadius: '6px', padding: '8px' }}>
                                 <div style={{ fontSize: '11px', fontWeight: '700', color: '#166534', marginBottom: '4px' }}>
-                                  Opções de Frete Melhor Envio para este CEP ({s.cep}):
+                                  Opções de Frete SuperFrete para este CEP ({s.cep}):
                                 </div>
                                 <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
                                   {s.shipping_quotes.map((q, qIdx) => (
@@ -2248,10 +2248,10 @@ export default function ResellerNewOrderModal({
                     <strong style={{ fontSize: '16px', color: '#166534' }}>R$ 14,90</strong>
                   </div>
                 ) : (
-                  /* FORA DE BH: MELHOR ENVIO SELETOR */
+                  /* FORA DE BH: SUPERFRETE SELETOR */
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
                     <div style={{ fontSize: '12px', color: '#475569' }}>
-                      Destino fora de Belo Horizonte. Selecione a opção de envio cotada via Melhor Envio:
+                      Destino fora de Belo Horizonte. Selecione a opção de envio cotada via SuperFrete:
                     </div>
                     {shippingQuotes.length > 0 ? (
                       <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>

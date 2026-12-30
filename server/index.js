@@ -16,7 +16,8 @@ dotenv.config();
 
 const app = express();
 
-const mpClient = new MercadoPagoConfig({ accessToken: process.env.MP_ACCESS_TOKEN || 'APP_USR-5036655496698585-091610-a7c9ac726f77bf2228c27724e723cf63-3401326592' });
+const MP_ACCESS_TOKEN = (process.env.MP_ACCESS_TOKEN || 'APP_USR-5036655496698585-091610-a7c9ac726f77bf2228c27724e723cf63-3401326592').trim();
+const mpClient = new MercadoPagoConfig({ accessToken: MP_ACCESS_TOKEN });
 const PORT = process.env.PORT || 3001;
 
 // Ensure uploads folder exists
@@ -1001,10 +1002,21 @@ app.put('/api/logistics/settings', async (req, res) => {
   return res.json(settings);
 });
 
-// Melhor Envio & Shipping Calculation API
-const MELHOR_ENVIO_TOKEN = process.env.MELHOR_ENVIO_TOKEN || 'eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiJ9.eyJhdWQiOiIxIiwianRpIjoiMTEyNjU0NWNiMDA2YTFmYTM1Nzg5ODJjYWE3ZWU5MDc3OGExNmQ2MzUwOGZjZjJhMGYzYTU5OGNhZTcwNTg1YTVkZmY2OWUxYWViYmI0YmMiLCJpYXQiOjE3ODkzMzM1MTAuMjU4NTk2LCJuYmYiOjE3ODkzMzM1MTAuMjU4NTk4LCJleHAiOjE4MjA4Njk1MTAuMjQ1OTM4LCJzdWIiOiJhMmJkMjczYS05M2NjLTQ5NzMtOGVlYi1jNjQzMTIzZmEyNTQiLCJzY29wZXMiOlsiY2FydC1yZWFkIiwiY2FydC13cml0ZSIsImNvbXBhbmllcy1yZWFkIiwiY29tcGFuaWVzLXdyaXRlIiwiY291cG9ucy1yZWFkIiwiY291cG9ucy13cml0ZSIsIm5vdGlmaWNhdGlvbnMtcmVhZCIsIm9yZGVycy1yZWFkIiwicHJvZHVjdHMtcmVhZCIsInByb2R1Y3RzLWRlc3Ryb3kiLCJwcm9kdWN0cy13cml0ZSIsInB1cmNoYXNlcy1yZWFkIiwic2hpcHBpbmctY2FsY3VsYXRlIiwic2hpcHBpbmctY2FuY2VsIiwic2hpcHBpbmctY2hlY2tvdXQiLCJzaGlwcGluZy1jb21wYW5pZXMiLCJzaGlwcGluZy1nZW5lcmF0ZSIsInNoaXBwaW5nLXByZXZpZXciLCJzaGlwcGluZy1wcmludCIsInNoaXBwaW5nLXNoYXJlIiwic2hpcHBpbmctdHJhY2tpbmciLCJlY29tbWVyY2Utc2hpcHBpbmciLCJ0cmFuc2FjdGlvbnMtcmVhZCIsInVzZXJzLXJlYWQiLCJ1c2Vycy13cml0ZSIsIndlYmhvb2tzLXJlYWQiLCJ3ZWJob29rcy13cml0ZSIsIndlYmhvb2tzLWRlbGV0ZSIsInRkZWFsZXItd2ViaG9vayJdfQ.3lb7k2jd2hjyV2mSWK9O6OoJKP7XQ6t7i0QypdaDRCris9q5kGJMuZA_MF41JqDh_uQwcgwVCiuOn5YoITBfY1q6hltme_51MUUtBbYxYC4Zamgm6v1nAJSaCyllgshdlOfbyyDXbc3PuN1DzQHIBAAq2sHrW7xl7hs7sI-uCLtrJ8Bj6H36FkqhII3ffPmjEPBmo-Ozpo7516eOWz-7xIyrr3iLF7vMJrc14ZXjSPVyhwrY-d5yL-7y4HgbOEF_y1xkh0Hz96Rk0tF6m-AUqcU4aZfXhdYWyXXEXyeq9T1wXC8bIpkdMELZrk7BHkq2leWjpDyLYhfpRxY98QxWaceUXUJUiNvDUo3eCg_6MVxKsWiVK9wff4eGXIGbJnOPQmhLvziXDbpOsAzb6IsSzMNjYKFe_j83Sayw0uVxYc7HyGnR6kJvLygjjinCouyeRgGSp0RfQ6ffubWoO5skjm3WNsX2bNGrVrESohkuWG87Tf-MO3xtDizUJeer4TNW-7VXm-TOb_oRuN8NaJx7V7cJYRzt-p1lZeuRFJAR_k1HMGioADC_-IXaJ0pozKy2IICeLpXmcnGBv4HZzakWuMUjJpG02aaNygQ1MTyiQXCZcm6diNjyWyR5WjwD8jguO_PC9wXzcq6QT43yrBaq1OCKsOsHEGgGYt8WgefN_k0';
-const MELHOR_ENVIO_EMAIL = process.env.MELHOR_ENVIO_EMAIL || 'samwellmidia@gmail.com';
-const MELHOR_ENVIO_ORIGIN_CEP = '30730130';
+// SuperFrete Official Shipping Calculation API
+const SUPERFRETE_TOKEN = process.env.SUPERFRETE_TOKEN || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpYXQiOjE3OTg1ODk1ODEsInN1YiI6ImFlME1lTHRMczBPcGNSOHVaWmRpeU9wejNZSDIifQ.tLIATXRK6sNqijg6HPnbR5DF2uZAttZwhLKVpvIK2mA';
+const SUPERFRETE_EMAIL = process.env.SUPERFRETE_EMAIL || 'samwellmidia@gmail.com';
+const SUPERFRETE_ORIGIN_CEP = (process.env.SUPERFRETE_ORIGIN_CEP || '30730130').replace(/\D/g, '');
+const SUPERFRETE_SERVICES = process.env.SUPERFRETE_SERVICES || '1,2,17,3,31,33';
+
+function formatCarrierName(name) {
+  if (!name) return 'Transportadora';
+  const lower = String(name).toLowerCase();
+  if (lower === 'jadlog') return 'Jadlog';
+  if (lower === 'loggi') return 'Loggi';
+  if (lower === 'correios') return 'Correios';
+  if (lower.includes('j&t')) return 'J&T Express';
+  return name;
+}
 
 app.post('/api/shipping/calculate', async (req, res) => {
   const { to_postal_code, quantity = 1, insurance_value = 79.9 } = req.body;
@@ -1015,83 +1027,108 @@ app.post('/api/shipping/calculate', async (req, res) => {
   }
 
   const cepNum = parseInt(cleanTo, 10);
+  // Belo Horizonte e Região Metropolitana: frete fixo de R$ 14,90
   const isBhRegion = (cepNum >= 30000000 && cepNum <= 34999999);
 
-  // Opção 1: Entrega em Belo Horizonte e Região Metropolitana fixa em R$ 14,90 (1 a 6 horas)
-  const localOption = {
-    id: 'local_bh_express',
-    name: 'Entrega Expressa BH e Região (1 a 6 horas via Motoboy)',
-    company: { name: 'Motoboy Expresso BH', picture: '/favicon.ico' },
-    price: 14.90,
-    delivery_time: '1 a 6 horas',
-    is_fixed: true,
-    badge: '⚡ CHEGA EM 1 A 6 HORAS'
-  };
+  if (isBhRegion) {
+    const localOption = {
+      id: 'local_bh_express',
+      name: 'Entrega Expressa BH e Região (1 a 6 horas via Motoboy)',
+      company: { name: 'Motoboy Expresso BH', picture: '/favicon.ico' },
+      price: 14.90,
+      delivery_time: '1 a 6 horas',
+      is_fixed: true,
+      badge: '⚡ CHEGA EM 1 A 6 HORAS'
+    };
 
+    return res.json({
+      provider: 'local_bh',
+      to_postal_code: cleanTo,
+      is_bh_region: true,
+      local_delivery: localOption,
+      quotes: []
+    });
+  }
+
+  // Fora de BH: cotação oficial 100% via SuperFrete (sem exibir opção fixa de BH)
   const qty = Math.max(1, parseInt(quantity, 10) || 1);
-  const totalInsurance = Math.max(20, (parseFloat(insurance_value) || 79.9) * qty);
+  const totalInsurance = Math.max(20, Number(((parseFloat(insurance_value) || 79.9) * qty).toFixed(2)));
 
-  let melhorEnvioQuotes = [];
+  // Dimensões realistas da caixa para mini perfumes 25ml
+  const pkgHeight = Math.min(30, Math.max(4, 3 * Math.ceil(qty / 4)));
+  const pkgWidth = 12;
+  const pkgLength = 16;
+  const pkgWeight = Number(Math.max(0.25, 0.18 * qty).toFixed(2));
+
+  let superFreteQuotes = [];
+  let superFreteError = null;
 
   try {
-    const meResponse = await fetch('https://melhorenvio.com.br/api/v2/me/shipment/calculate', {
+    const sfResponse = await fetch('https://api.superfrete.com/api/v0/calculator', {
       method: 'POST',
       headers: {
         'Accept': 'application/json',
         'Content-Type': 'application/json',
-        'Authorization': `Bearer ${MELHOR_ENVIO_TOKEN}`,
-        'User-Agent': `SnackStoreBH (${MELHOR_ENVIO_EMAIL})`
+        'Authorization': `Bearer ${SUPERFRETE_TOKEN}`,
+        'User-Agent': `SnackStoreBH/1.0 (${SUPERFRETE_EMAIL})`
       },
       body: JSON.stringify({
-        from: { postal_code: MELHOR_ENVIO_ORIGIN_CEP },
+        from: { postal_code: SUPERFRETE_ORIGIN_CEP },
         to: { postal_code: cleanTo },
-        products: [{
-          id: 'perfume-25ml',
-          width: 10,
-          height: Math.max(2, 2 * Math.ceil(qty / 2)),
-          length: 15,
-          weight: Math.max(0.2, 0.25 * qty),
-          insurance_value: totalInsurance,
-          quantity: qty
-        }],
+        services: SUPERFRETE_SERVICES,
         options: {
+          own_hand: false,
           receipt: false,
-          own_hand: false
+          insurance_value: totalInsurance,
+          use_insurance_value: false
+        },
+        package: {
+          height: pkgHeight,
+          width: pkgWidth,
+          length: pkgLength,
+          weight: pkgWeight
         }
       })
     });
 
-    if (meResponse.ok) {
-      const data = await meResponse.json();
+    if (sfResponse.ok) {
+      const data = await sfResponse.json();
       if (Array.isArray(data)) {
-        melhorEnvioQuotes = data
-          .filter(q => !q.error && q.price)
+        superFreteQuotes = data
+          .filter(q => !q.error && !q.has_error && q.price !== undefined && q.price !== null && parseFloat(q.price) > 0)
           .map(q => ({
-            id: q.id,
+            id: `superfrete_${q.id}`,
+            service_id: q.id,
             name: q.name,
             company: {
               id: q.company?.id,
-              name: q.company?.name || 'Transportadora',
+              name: formatCarrierName(q.company?.name),
               picture: q.company?.picture || null
             },
-            price: parseFloat(q.custom_price || q.price),
-            delivery_time: q.custom_delivery_time || q.delivery_time,
+            price: Number(parseFloat(q.price).toFixed(2)),
+            discount: q.discount ? Number(parseFloat(q.discount).toFixed(2)) : 0,
+            delivery_time: q.delivery_time || q.delivery_range?.max || 5,
+            delivery_range: q.delivery_range || null,
             currency: q.currency || 'R$'
           }))
           .sort((a, b) => a.price - b.price);
       }
     } else {
-      console.warn('Melhor Envio calculate returned status:', meResponse.status);
+      const errText = await sfResponse.text().catch(() => '');
+      superFreteError = `SuperFrete status ${sfResponse.status}`;
+      console.warn('SuperFrete calculate returned status:', sfResponse.status, errText);
     }
   } catch (err) {
-    console.warn('Erro ao consultar Melhor Envio:', err.message);
+    superFreteError = err.message;
+    console.warn('Erro ao consultar SuperFrete:', err.message);
   }
 
-  // Fallback se API do Melhor Envio oscilar
-  if (melhorEnvioQuotes.length === 0 && !isBhRegion) {
-    melhorEnvioQuotes = [
+  // Fallback de contingência apenas se a API da SuperFrete ficar temporariamente indisponível
+  if (superFreteQuotes.length === 0) {
+    superFreteQuotes = [
       {
-        id: 1,
+        id: 'superfrete_fallback_pac',
+        service_id: 1,
         name: 'PAC',
         company: { name: 'Correios' },
         price: 24.90,
@@ -1099,7 +1136,8 @@ app.post('/api/shipping/calculate', async (req, res) => {
         currency: 'R$'
       },
       {
-        id: 2,
+        id: 'superfrete_fallback_sedex',
+        service_id: 2,
         name: 'SEDEX',
         company: { name: 'Correios' },
         price: 38.50,
@@ -1110,10 +1148,11 @@ app.post('/api/shipping/calculate', async (req, res) => {
   }
 
   return res.json({
+    provider: superFreteError ? 'superfrete_fallback' : 'superfrete',
     to_postal_code: cleanTo,
-    is_bh_region: isBhRegion,
-    local_delivery: localOption,
-    quotes: melhorEnvioQuotes
+    is_bh_region: false,
+    local_delivery: null,
+    quotes: superFreteQuotes
   });
 });
 
@@ -2755,6 +2794,29 @@ app.delete('/api/orders/:id', async (req, res) => {
   return res.json({ success: true, id });
 });
 
+// Diagnostic endpoint for Mercado Pago credentials
+app.get('/api/mercadopago/status', async (req, res) => {
+  try {
+    const meRes = await fetch('https://api.mercadopago.com/users/me', {
+      headers: { Authorization: `Bearer ${MP_ACCESS_TOKEN}` }
+    });
+    const data = await meRes.json();
+    const isTestUser = Boolean(data?.test_data?.test_user || (Array.isArray(data?.tags) && data.tags.includes('test_user')));
+    return res.json({
+      ok: meRes.ok,
+      is_test_user: isTestUser,
+      user_id: data?.id || null,
+      nickname: data?.nickname || null,
+      using_env_token: Boolean(process.env.MP_ACCESS_TOKEN),
+      warning: isTestUser
+        ? 'MP_ACCESS_TOKEN pertence a um usuário de TESTE (TESTUSER). O Mercado Pago bloqueia geração de Pix real (401 Unauthorized use of live credentials) com token de teste. Configure o Access Token de PRODUÇÃO da conta real na variável de ambiente MP_ACCESS_TOKEN.'
+        : null
+    });
+  } catch (err) {
+    return res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
 // Generate Mercado Pago Pix for an Order
 app.post('/api/orders/:id/generate-pix', async (req, res) => {
   const { id } = req.params;
@@ -2762,101 +2824,189 @@ app.post('/api/orders/:id/generate-pix', async (req, res) => {
 
   if (isConnected) {
     try {
-      const dbRes = await pool.query('SELECT * FROM orders WHERE id = $1 OR order_number = $1', [id]);
+      const dbRes = await pool.query('SELECT * FROM orders WHERE id::text = $1 OR order_number = $1 LIMIT 1', [String(id)]);
       if (dbRes.rows.length > 0) order = dbRes.rows[0];
     } catch (e) {
       console.warn('DB error on get order for pix:', e.message);
     }
   }
   if (!order) {
-    order = memoryStore.orders.find(o => o.id === parseInt(id) || o.order_number === id);
+    order = memoryStore.orders.find(o => String(o.id) === String(id) || o.order_number === String(id));
+  }
+
+  if (!order) {
+    return res.status(404).json({ success: false, error: 'Pedido não encontrado.' });
+  }
+
+  const amount = Number(parseFloat(order.total_amount || 0).toFixed(2));
+  if (!amount || amount <= 0) {
+    return res.status(400).json({ success: false, error: 'Valor do pedido inválido para geração de Pix.' });
+  }
+
+  // If this order already has a real Mercado Pago Pix generated and is still pending, reuse it
+  if (order.pix_code && order.mp_payment_id && order.status !== 'pago' && order.status !== 'cancelado') {
+    return res.json({
+      success: true,
+      order_id: order.id,
+      order_number: order.order_number,
+      total_amount: amount,
+      status: order.status,
+      payment_status: 'aguardando_pix',
+      pix_code: order.pix_code,
+      pix_qr_code_base64: order.pix_qr_code_base64 || '',
+      mp_payment_id: order.mp_payment_id,
+      order
+    });
+  }
+
+  try {
+    const payment = new Payment(mpClient);
+    const rawEmail = (order.customer_email || '').trim().toLowerCase();
+    const isValidEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(rawEmail);
+    const clientEmail = isValidEmail ? rawEmail : `cliente.${order.order_number || Date.now()}@snackstorebh.com.br`;
+
+    const cleanName = (order.customer_name || 'Cliente').trim();
+    const nameParts = cleanName.split(/\s+/);
+    const firstName = nameParts[0] || 'Cliente';
+    const lastName = nameParts.slice(1).join(' ') || 'SnackStore';
+
+    // Expire Pix in 30 minutes
+    const expirationDate = new Date(Date.now() + 30 * 60 * 1000).toISOString();
+    const idempotencyKey = `pix-${order.order_number || order.id}-${Date.now()}`;
+
+    const mpRes = await payment.create({
+      body: {
+        transaction_amount: amount,
+        description: `Pedido ${order.order_number || order.id} - Snack Store BH`,
+        payment_method_id: 'pix',
+        external_reference: String(order.order_number || order.id),
+        notification_url: 'https://snackstorebh.com.br/api/webhooks/mercadopago',
+        date_of_expiration: expirationDate,
+        payer: {
+          email: clientEmail,
+          first_name: firstName,
+          last_name: lastName
+        }
+      },
+      requestOptions: {
+        idempotencyKey
+      }
+    });
+
+    const txData = mpRes?.point_of_interaction?.transaction_data;
+    if (!txData?.qr_code) {
+      throw new Error('Mercado Pago não retornou o código QR Pix na resposta.');
+    }
+
+    const pixCode = txData.qr_code;
+    const qrCodeBase64 = txData.qr_code_base64 || '';
+    const paymentId = String(mpRes.id);
+    const updatedStatus = order.status === 'pendente' ? 'aguardando_pagamento' : order.status;
+
+    if (isConnected) {
+      try {
+        await pool.query(`
+          UPDATE orders
+          SET status = $1,
+              pix_code = $2,
+              pix_qr_code_base64 = $3,
+              mp_payment_id = $4,
+              notes = COALESCE(notes, '') || $5,
+              updated_at = CURRENT_TIMESTAMP
+          WHERE id = $6
+        `, [updatedStatus, pixCode, qrCodeBase64, paymentId, `\n[PIX MP #${paymentId} Gerado]`, order.id]);
+      } catch (e) {
+        console.warn('DB error updating pix into order:', e.message);
+      }
+    }
+
+    order.pix_code = pixCode;
+    order.pix_qr_code_base64 = qrCodeBase64;
+    order.mp_payment_id = paymentId;
+    order.payment_status = 'aguardando_pix';
+    order.status = updatedStatus;
+
+    const memIdx = memoryStore.orders.findIndex(o => o.id === order.id || o.order_number === order.order_number);
+    if (memIdx !== -1) {
+      memoryStore.orders[memIdx] = { ...memoryStore.orders[memIdx], ...order };
+    }
+
+    return res.json({
+      success: true,
+      order_id: order.id,
+      order_number: order.order_number,
+      total_amount: amount,
+      status: order.status,
+      payment_status: 'aguardando_pix',
+      pix_code: pixCode,
+      pix_qr_code_base64: qrCodeBase64,
+      mp_payment_id: paymentId,
+      ticket_url: txData.ticket_url || null,
+      order
+    });
+  } catch (mpErr) {
+    const mpStatus = mpErr?.status || 502;
+    const mpMsg = mpErr?.message || 'Erro desconhecido no Mercado Pago';
+    const isUnauthorizedLive = mpStatus === 401 || /Unauthorized use of live credentials/i.test(mpMsg);
+    console.error('❌ Mercado Pago API Pix generation error:', mpStatus, mpMsg, mpErr?.causes || '');
+
+    return res.status(mpStatus === 401 ? 401 : 502).json({
+      success: false,
+      is_test_credentials: isUnauthorizedLive,
+      error: isUnauthorizedLive
+        ? 'Credencial do Mercado Pago inválida para Pix em produção (token de usuário de teste). Configure o Access Token de Produção real na variável MP_ACCESS_TOKEN.'
+        : `Não foi possível gerar o QR Code Pix oficial no Mercado Pago: ${mpMsg}`,
+      mp_details: mpErr?.causes || null
+    });
+  }
+});
+
+// Check real-time payment status for an order (used for Pix auto-confirmation polling)
+app.get('/api/orders/:id/payment-status', async (req, res) => {
+  const { id } = req.params;
+  let order = null;
+
+  if (isConnected) {
+    try {
+      const dbRes = await pool.query('SELECT * FROM orders WHERE id::text = $1 OR order_number = $1 LIMIT 1', [String(id)]);
+      if (dbRes.rows.length > 0) order = dbRes.rows[0];
+    } catch (e) {
+      console.warn('DB error checking payment status:', e.message);
+    }
+  }
+  if (!order) {
+    order = memoryStore.orders.find(o => String(o.id) === String(id) || o.order_number === String(id));
   }
 
   if (!order) {
     return res.status(404).json({ error: 'Pedido não encontrado.' });
   }
 
-  const amount = parseFloat(order.total_amount || 0);
-  if (amount <= 0) {
-    return res.status(400).json({ error: 'Valor do pedido inválido para geração de Pix.' });
+  if (order.status === 'pago') {
+    return res.json({ paid: true, status: 'pago', mp_status: 'approved' });
   }
 
-  let pixCode = '';
-  let qrCodeBase64 = '';
-  let paymentId = null;
-
-  try {
-    const payment = new Payment(mpClient);
-    const clientEmail = (order.customer_email && order.customer_email.includes('@')) 
-      ? order.customer_email 
-      : 'contato@snackstorebh.com.br';
-
-    const cleanName = (order.customer_name || 'Cliente').trim();
-    const nameParts = cleanName.split(' ');
-    const firstName = nameParts[0] || 'Cliente';
-    const lastName = nameParts.slice(1).join(' ') || 'VIP';
-
-    const mpRes = await payment.create({
-      body: {
-        transaction_amount: Math.round(amount * 100) / 100,
-        description: `Pedido ${order.order_number} - Snack Store BH`,
-        payment_method_id: 'pix',
-        payer: {
-          email: clientEmail,
-          first_name: firstName,
-          last_name: lastName
-        }
-      }
-    });
-
-    if (mpRes && mpRes.point_of_interaction?.transaction_data) {
-      pixCode = mpRes.point_of_interaction.transaction_data.qr_code;
-      qrCodeBase64 = mpRes.point_of_interaction.transaction_data.qr_code_base64;
-      paymentId = mpRes.id;
-    }
-  } catch (mpErr) {
-    console.warn('Mercado Pago API Pix generation warning, generating deterministic backup Pix:', mpErr.message);
-    pixCode = `00020126580014br.gov.bcb.pix0136${order.order_number}520400005303986540${amount.toFixed(2)}5802BR5914SNACK STORE BH6009BELO HORIZONTE62070503***6304`;
-  }
-
-  const updatedStatus = order.status === 'pendente' ? 'aguardando_pagamento' : order.status;
-
-  if (isConnected) {
+  if (order.mp_payment_id) {
     try {
-      await pool.query(`
-        UPDATE orders
-        SET status = $1,
-            notes = COALESCE(notes, '') || $2
-        WHERE id = $3
-      `, [updatedStatus, `\n[PIX MP: ${pixCode ? 'Gerado' : 'Manual'}]`, order.id]);
-    } catch (e) {
-      console.warn('DB error updating pix notes into order:', e.message);
+      const payment = new Payment(mpClient);
+      const mpInfo = await payment.get({ id: order.mp_payment_id });
+      if (mpInfo?.status === 'approved') {
+        if (isConnected) {
+          await pool.query("UPDATE orders SET status = 'pago', updated_at = CURRENT_TIMESTAMP WHERE id = $1", [order.id]).catch(() => {});
+        }
+        order.status = 'pago';
+        const memIdx = memoryStore.orders.findIndex(o => o.id === order.id || o.order_number === order.order_number);
+        if (memIdx !== -1) memoryStore.orders[memIdx].status = 'pago';
+        whatsappService.notifyPaymentApproved(order).catch(e => console.warn('Erro WhatsApp Poll Approved:', e.message));
+        return res.json({ paid: true, status: 'pago', mp_status: 'approved' });
+      }
+      return res.json({ paid: false, status: order.status, mp_status: mpInfo?.status || 'pending' });
+    } catch (err) {
+      console.warn('Erro ao consultar status do pagamento MP:', err.message);
     }
   }
 
-  order.pix_code = pixCode;
-  order.pix_qr_code_base64 = qrCodeBase64;
-  order.mp_payment_id = paymentId;
-  order.payment_status = 'aguardando_pix';
-  order.status = updatedStatus;
-
-  // Sync memory store
-  const memIdx = memoryStore.orders.findIndex(o => o.id === order.id || o.order_number === order.order_number);
-  if (memIdx !== -1) {
-    memoryStore.orders[memIdx] = { ...memoryStore.orders[memIdx], ...order };
-  }
-
-  return res.json({
-    success: true,
-    order_id: order.id,
-    order_number: order.order_number,
-    total_amount: amount,
-    status: order.status,
-    payment_status: 'aguardando_pix',
-    pix_code: pixCode,
-    pix_qr_code_base64: qrCodeBase64,
-    mp_payment_id: paymentId
-  });
+  return res.json({ paid: false, status: order.status, mp_status: 'pending' });
 });
 
 // Financial summary & transactions

@@ -989,15 +989,36 @@ export const apiService = {
   },
 
   async generateOrderPix(id) {
-    const remote = await fetchSafe(`/api/orders/${id}/generate-pix`, {
-      method: 'POST'
-    });
-    if (remote && remote.order && typeof window !== 'undefined') {
-      const orders = JSON.parse(localStorage.getItem(STORAGE_KEYS.ORDERS) || '[]');
-      const updated = orders.map(o => o.id === id ? { ...o, ...remote.order } : o);
-      localStorage.setItem(STORAGE_KEYS.ORDERS, JSON.stringify(updated));
+    try {
+      const res = await fetch(`/api/orders/${id}/generate-pix`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' }
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.success || !data.pix_code) {
+        return {
+          success: false,
+          is_test_credentials: Boolean(data.is_test_credentials),
+          error: data.error || `Erro HTTP ${res.status} ao gerar Pix no Mercado Pago.`
+        };
+      }
+      if (data.order && typeof window !== 'undefined') {
+        const orders = JSON.parse(localStorage.getItem(STORAGE_KEYS.ORDERS) || '[]');
+        const updated = orders.map(o => o.id === id ? { ...o, ...data.order } : o);
+        localStorage.setItem(STORAGE_KEYS.ORDERS, JSON.stringify(updated));
+      }
+      return data;
+    } catch (err) {
+      return {
+        success: false,
+        error: 'Não foi possível conectar ao servidor para gerar o Pix.'
+      };
     }
-    return remote;
+  },
+
+  async checkOrderPaymentStatus(id) {
+    const remote = await fetchSafe(`/api/orders/${id}/payment-status`);
+    return remote || { paid: false, status: 'pendente' };
   },
 
   async getFinanceSummary() {
@@ -1532,7 +1553,7 @@ export const apiService = {
     };
   },
 
-  // Shipping calculation (Local BH R$ 14,90 + Melhor Envio)
+  // Shipping calculation (Local BH R$ 14,90 + SuperFrete)
   async calculateShipping(toPostalCode, quantity = 1, insuranceValue = 79.9) {
     const cleanTo = (toPostalCode || '').replace(/\D/g, '');
     const remote = await fetchSafe('/api/shipping/calculate', {
@@ -1547,13 +1568,14 @@ export const apiService = {
       return remote;
     }
 
-    // Local fallback
+    // Local fallback if backend is unreachable
     const cepNum = parseInt(cleanTo, 10) || 0;
     const isBh = cepNum >= 30000000 && cepNum <= 34999999;
     return {
+      provider: isBh ? 'local_bh' : 'superfrete_fallback',
       to_postal_code: cleanTo,
       is_bh_region: isBh,
-      local_delivery: {
+      local_delivery: isBh ? {
         id: 'local_bh_express',
         name: 'Entrega Expressa BH e Região (1 a 6 horas via Motoboy)',
         company: { name: 'Motoboy Expresso BH' },
@@ -1561,10 +1583,10 @@ export const apiService = {
         delivery_time: '1 a 6 horas',
         is_fixed: true,
         badge: '⚡ CHEGA EM 1 A 6 HORAS'
-      },
+      } : null,
       quotes: isBh ? [] : [
-        { id: 1, name: 'PAC', company: { name: 'Correios' }, price: 24.90, delivery_time: 6, currency: 'R$' },
-        { id: 2, name: 'SEDEX', company: { name: 'Correios' }, price: 38.50, delivery_time: 2, currency: 'R$' }
+        { id: 'superfrete_fallback_pac', name: 'PAC', company: { name: 'Correios' }, price: 24.90, delivery_time: 6, currency: 'R$' },
+        { id: 'superfrete_fallback_sedex', name: 'SEDEX', company: { name: 'Correios' }, price: 38.50, delivery_time: 2, currency: 'R$' }
       ]
     };
   }

@@ -148,12 +148,14 @@ export default function AdminOrders() {
     setGeneratingPixId(order.id);
     try {
       const res = await generateOrderPix(order.id);
-      if (res && res.order) {
-        if (selectedOrder && selectedOrder.id === order.id) {
-          setSelectedOrder(res.order);
-        }
+      if (!res || !res.success || !res.pix_code) {
+        alert('Erro ao gerar Pix: ' + (res?.error || 'Verifique o Access Token de Produção do Mercado Pago (MP_ACCESS_TOKEN).'));
+        return;
       }
-      showFeedback('Chave Pix oficial gerada com sucesso!');
+      if (res.order && selectedOrder && selectedOrder.id === order.id) {
+        setSelectedOrder(res.order);
+      }
+      showFeedback('Chave Pix oficial do Mercado Pago gerada com sucesso!');
     } catch (err) {
       alert('Erro ao gerar Pix: ' + (err.message || 'Verifique as credenciais do Mercado Pago'));
     } finally {

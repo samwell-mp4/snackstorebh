@@ -149,6 +149,21 @@ export async function initDatabase() {
         IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name='orders' AND column_name='updated_at') THEN
           ALTER TABLE orders ADD COLUMN updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP;
         END IF;
+        IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name='orders' AND column_name='pix_code') THEN
+          ALTER TABLE orders ADD COLUMN pix_code TEXT;
+        END IF;
+        IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name='orders' AND column_name='pix_qr_code_base64') THEN
+          ALTER TABLE orders ADD COLUMN pix_qr_code_base64 TEXT;
+        END IF;
+        IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name='orders' AND column_name='mp_payment_id') THEN
+          ALTER TABLE orders ADD COLUMN mp_payment_id VARCHAR(100);
+        END IF;
+        IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name='orders' AND column_name='shipping_amount') THEN
+          ALTER TABLE orders ADD COLUMN shipping_amount NUMERIC(10, 2) DEFAULT 0.00;
+        END IF;
+        IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name='orders' AND column_name='shipping_carrier') THEN
+          ALTER TABLE orders ADD COLUMN shipping_carrier VARCHAR(255);
+        END IF;
       END \$\$;
 
       CREATE TABLE IF NOT EXISTS recipients (
