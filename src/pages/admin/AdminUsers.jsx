@@ -825,7 +825,7 @@ export default function AdminUsers() {
                       {/* Action Buttons */}
                       <td style={{ padding: '14px 20px', textAlign: 'right' }}>
                         <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
-                          
+
                           {/* Botão Editar Usuário */}
                           <button
                             type="button"
@@ -988,7 +988,7 @@ export default function AdminUsers() {
 
             {/* Body */}
             <div style={{ padding: '24px', display: 'flex', flexDirection: 'column', gap: '20px' }}>
-              
+
               {/* Product Selector */}
               <div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>

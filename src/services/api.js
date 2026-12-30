@@ -70,7 +70,7 @@ function stripBase64FromProducts(value) {
       });
       return JSON.stringify(cleaned);
     }
-  } catch (e) {}
+  } catch (e) { }
   return value;
 }
 
@@ -308,7 +308,7 @@ function initLocalStorage() {
     if (changed) {
       safeSetItem(STORAGE_KEYS.PRODUCTS, JSON.stringify(enriched));
     }
-  } catch (e) {}
+  } catch (e) { }
 }
 
 initLocalStorage();
@@ -371,8 +371,8 @@ export const apiService = {
 
     if (typeof window !== 'undefined') {
       const users = JSON.parse(localStorage.getItem(STORAGE_KEYS.USERS) || '[]');
-      const found = users.find(u => 
-        (u.email?.toLowerCase() === identifier.toLowerCase() || u.username?.toLowerCase() === identifier.toLowerCase()) && 
+      const found = users.find(u =>
+        (u.email?.toLowerCase() === identifier.toLowerCase() || u.username?.toLowerCase() === identifier.toLowerCase()) &&
         u.password === password
       );
 
@@ -1695,7 +1695,7 @@ export const apiService = {
         });
 
         const totalVal = periodOrders.reduce((acc, o) => acc + parseFloat(o.total_amount || 0), 0);
-        const label = stepDays === 1 
+        const label = stepDays === 1
           ? `${endPeriod.getDate().toString().padStart(2, '0')}/${(endPeriod.getMonth() + 1).toString().padStart(2, '0')}`
           : `${startPeriod.getDate()}/${startPeriod.getMonth() + 1}`;
 
