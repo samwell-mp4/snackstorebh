@@ -4,7 +4,7 @@ import {
   ShieldCheck, UserCheck, Users, Plus, Shield, Check, Lock, Unlock,
   ShoppingBag, MessageSquare, Key, Trash2, Copy, Search, FileText,
   Send, Eye, X, Award, Sparkles, Filter, ExternalLink, RefreshCw,
-  Phone, Mail, ArrowRight, Package, DollarSign
+  Phone, Mail, ArrowRight, Package, DollarSign, Edit2
 } from 'lucide-react';
 import { apiService } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
@@ -23,6 +23,12 @@ export default function AdminUsers() {
   const [feedback, setFeedback] = useState('');
   const [filterRole, setFilterRole] = useState('all');
   const [searchTerm, setSearchTerm] = useState('');
+
+  // Edit User Modal & Bulk Selection State
+  const [editingUser, setEditingUser] = useState(null);
+  const [selectedUserIds, setSelectedUserIds] = useState(new Set());
+  const [bulkRoleTarget, setBulkRoleTarget] = useState('revendedor');
+  const [isBulkUserRunning, setIsBulkUserRunning] = useState(false);
 
   // Add User Modal State
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
@@ -560,6 +566,94 @@ export default function AdminUsers() {
         </div>
       </div>
 
+      {/* SEGMENTED BULK ACTION BAR FOR USERS */}
+      {selectedUserIds.size > 0 && (
+        <div style={{
+          backgroundColor: '#142411', color: '#FFFFFF', borderRadius: '12px', padding: '12px 18px',
+          display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px'
+        }}>
+          <span style={{ fontSize: '13px', fontWeight: '700' }}>
+            {selectedUserIds.size} usuário(s) selecionado(s)
+          </span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+            <select
+              value={bulkRoleTarget}
+              onChange={e => setBulkRoleTarget(e.target.value)}
+              style={{ padding: '6px 10px', borderRadius: '6px', border: 'none', fontSize: '12px', fontWeight: '600', color: '#111827' }}
+            >
+              <option value="revendedor">Perfil: Revendedor</option>
+              <option value="comprador">Perfil: Cliente</option>
+              <option value="gerente">Perfil: Gerente</option>
+            </select>
+            <button
+              type="button"
+              disabled={isBulkUserRunning}
+              onClick={async () => {
+                setIsBulkUserRunning(true);
+                try {
+                  const ids = Array.from(selectedUserIds);
+                  await apiService.bulkUsers(ids, { action: 'role', role: bulkRoleTarget });
+                  setSelectedUserIds(new Set());
+                  await loadUsers();
+                  showFeedback(`Perfil atualizado em ${ids.length} conta(s).`);
+                } finally {
+                  setIsBulkUserRunning(false);
+                }
+              }}
+              style={{ backgroundColor: '#166534', color: '#FFFFFF', border: 'none', padding: '6px 12px', borderRadius: '6px', fontSize: '12px', fontWeight: '700', cursor: 'pointer' }}
+            >
+              Aplicar Perfil
+            </button>
+            <button
+              type="button"
+              disabled={isBulkUserRunning}
+              onClick={async () => {
+                setIsBulkUserRunning(true);
+                try {
+                  const ids = Array.from(selectedUserIds);
+                  await apiService.bulkUsers(ids, { action: 'status', status: 'bloqueado' });
+                  setSelectedUserIds(new Set());
+                  await loadUsers();
+                  showFeedback(`${ids.length} conta(s) bloqueada(s).`);
+                } finally {
+                  setIsBulkUserRunning(false);
+                }
+              }}
+              style={{ backgroundColor: '#B45309', color: '#FFFFFF', border: 'none', padding: '6px 12px', borderRadius: '6px', fontSize: '12px', fontWeight: '700', cursor: 'pointer' }}
+            >
+              Bloquear
+            </button>
+            <button
+              type="button"
+              disabled={isBulkUserRunning}
+              onClick={async () => {
+                const ids = Array.from(selectedUserIds);
+                if (!window.confirm(`Excluir permanentemente ${ids.length} conta(s) selecionada(s)?`)) return;
+                setIsBulkUserRunning(true);
+                try {
+                  await apiService.bulkUsers(ids, { action: 'delete' });
+                  setSelectedUserIds(new Set());
+                  await loadUsers();
+                  showFeedback(`${ids.length} conta(s) excluída(s).`);
+                } finally {
+                  setIsBulkUserRunning(false);
+                }
+              }}
+              style={{ backgroundColor: '#DC2626', color: '#FFFFFF', border: 'none', padding: '6px 12px', borderRadius: '6px', fontSize: '12px', fontWeight: '700', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '5px' }}
+            >
+              <Trash2 size={13} /> Excluir
+            </button>
+            <button
+              type="button"
+              onClick={() => setSelectedUserIds(new Set())}
+              style={{ backgroundColor: 'rgba(255,255,255,0.12)', color: '#FFFFFF', border: 'none', padding: '6px 10px', borderRadius: '6px', fontSize: '12px', cursor: 'pointer' }}
+            >
+              Limpar
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* USERS TABLE */}
       <div style={{
         backgroundColor: '#FFFFFF', borderRadius: '16px', overflow: 'hidden',
@@ -578,7 +672,22 @@ export default function AdminUsers() {
           <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '13px' }}>
             <thead>
               <tr style={{ borderBottom: '1px solid rgba(41,69,31,0.08)', color: 'var(--snack-muted)', textTransform: 'uppercase', fontSize: '11px', letterSpacing: '1px', backgroundColor: '#FFFFFF' }}>
-                <th style={{ padding: '14px 20px' }}>Usuário / E-mail</th>
+                <th style={{ padding: '14px 12px', width: '36px' }}>
+                  <input
+                    type="checkbox"
+                    aria-label="Selecionar todos os usuários"
+                    checked={filteredUsers.filter(u => u.email?.toLowerCase() !== 'admin@snackstorebh.com.br').length > 0 && filteredUsers.filter(u => u.email?.toLowerCase() !== 'admin@snackstorebh.com.br').every(u => selectedUserIds.has(u.id))}
+                    onChange={() => {
+                      const selectable = filteredUsers.filter(u => u.email?.toLowerCase() !== 'admin@snackstorebh.com.br');
+                      if (selectable.length > 0 && selectable.every(u => selectedUserIds.has(u.id))) {
+                        setSelectedUserIds(new Set());
+                      } else {
+                        setSelectedUserIds(new Set(selectable.map(u => u.id)));
+                      }
+                    }}
+                  />
+                </th>
+                <th style={{ padding: '14px 14px' }}>Usuário / E-mail</th>
                 <th style={{ padding: '14px 14px' }}>WhatsApp / Contato</th>
                 <th style={{ padding: '14px 14px' }}>Nível de Acesso (Role)</th>
                 <th style={{ padding: '14px 14px' }}>Status</th>
@@ -589,7 +698,7 @@ export default function AdminUsers() {
             <tbody>
               {filteredUsers.length === 0 ? (
                 <tr>
-                  <td colSpan={6} style={{ padding: '40px 20px', textAlign: 'center', color: 'var(--snack-muted)' }}>
+                  <td colSpan={7} style={{ padding: '40px 20px', textAlign: 'center', color: 'var(--snack-muted)' }}>
                     Nenhum usuário encontrado com os filtros atuais.
                   </td>
                 </tr>
@@ -602,9 +711,26 @@ export default function AdminUsers() {
 
                   return (
                     <tr key={u.id} style={{ borderBottom: '1px solid rgba(41,69,31,0.04)', transition: 'background 0.15s' }}>
-                      
+                      {/* Checkbox */}
+                      <td style={{ padding: '14px 12px' }}>
+                        <input
+                          type="checkbox"
+                          disabled={u.email?.toLowerCase() === 'admin@snackstorebh.com.br'}
+                          checked={selectedUserIds.has(u.id)}
+                          onChange={() => {
+                            setSelectedUserIds(prev => {
+                              const next = new Set(prev);
+                              if (next.has(u.id)) next.delete(u.id);
+                              else next.add(u.id);
+                              return next;
+                            });
+                          }}
+                          aria-label={`Selecionar ${u.name}`}
+                        />
+                      </td>
+
                       {/* Name & Email */}
-                      <td style={{ padding: '14px 20px' }}>
+                      <td style={{ padding: '14px 14px' }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                           <div style={{
                             width: '32px', height: '32px', borderRadius: '50%',
@@ -700,6 +826,21 @@ export default function AdminUsers() {
                       <td style={{ padding: '14px 20px', textAlign: 'right' }}>
                         <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
                           
+                          {/* Botão Editar Usuário */}
+                          <button
+                            type="button"
+                            onClick={() => setEditingUser({ ...u })}
+                            title="Editar dados do usuário"
+                            style={{
+                              backgroundColor: '#FAF8F2', border: '1px solid rgba(41,69,31,0.18)',
+                              padding: '6px 9px', borderRadius: '8px', fontSize: '11px', fontWeight: '600',
+                              cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '4px',
+                              color: 'var(--snack-green-dark)'
+                            }}
+                          >
+                            <Edit2 size={13} />
+                          </button>
+
                           {/* Botão 1: Criar Comanda */}
                           <button
                             onClick={() => openComandaModal(u)}
@@ -1488,6 +1629,106 @@ export default function AdminUsers() {
                 </div>
               );
             })()}
+          </div>
+        </div>
+      )}
+
+      {/* EDIT USER MODAL */}
+      {editingUser && (
+        <div style={{
+          position: 'fixed', inset: 0, zIndex: 1300,
+          backgroundColor: 'rgba(20, 36, 17, 0.5)', backdropFilter: 'blur(4px)',
+          display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px'
+        }}>
+          <div style={{ backgroundColor: '#FFFFFF', borderRadius: '14px', width: '100%', maxWidth: '460px', border: '1px solid rgba(41,69,31,0.12)', overflow: 'hidden' }}>
+            <div style={{ padding: '16px 20px', borderBottom: '1px solid rgba(41,69,31,0.08)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', backgroundColor: '#FAF8F2' }}>
+              <h3 style={{ margin: 0, fontSize: '15px', fontWeight: '700', color: 'var(--snack-green-dark)' }}>
+                Editar Conta
+              </h3>
+              <button type="button" onClick={() => setEditingUser(null)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--snack-muted)' }}>
+                <X size={18} />
+              </button>
+            </div>
+            <form
+              onSubmit={async (e) => {
+                e.preventDefault();
+                await apiService.updateUser(editingUser.id, {
+                  name: editingUser.name,
+                  email: editingUser.email,
+                  phone: editingUser.phone,
+                  role: editingUser.role,
+                  status: editingUser.status
+                });
+                setEditingUser(null);
+                await loadUsers();
+                showFeedback('Dados do usuário salvos com sucesso.');
+              }}
+              style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: '12px' }}
+            >
+              <div>
+                <label style={{ fontSize: '12px', fontWeight: '600', display: 'block', marginBottom: '4px' }}>Nome completo</label>
+                <input
+                  type="text"
+                  required
+                  value={editingUser.name || ''}
+                  onChange={e => setEditingUser({ ...editingUser, name: e.target.value })}
+                  style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '13px', boxSizing: 'border-box' }}
+                />
+              </div>
+              <div>
+                <label style={{ fontSize: '12px', fontWeight: '600', display: 'block', marginBottom: '4px' }}>E-mail</label>
+                <input
+                  type="email"
+                  required
+                  value={editingUser.email || ''}
+                  onChange={e => setEditingUser({ ...editingUser, email: e.target.value })}
+                  style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '13px', boxSizing: 'border-box' }}
+                />
+              </div>
+              <div>
+                <label style={{ fontSize: '12px', fontWeight: '600', display: 'block', marginBottom: '4px' }}>WhatsApp / Telefone</label>
+                <input
+                  type="text"
+                  value={editingUser.phone || ''}
+                  onChange={e => setEditingUser({ ...editingUser, phone: e.target.value })}
+                  style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '13px', boxSizing: 'border-box' }}
+                />
+              </div>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
+                <div>
+                  <label style={{ fontSize: '12px', fontWeight: '600', display: 'block', marginBottom: '4px' }}>Perfil</label>
+                  <select
+                    value={editingUser.role || 'comprador'}
+                    onChange={e => setEditingUser({ ...editingUser, role: e.target.value })}
+                    style={{ width: '100%', padding: '9px 10px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '13px', backgroundColor: '#fff' }}
+                  >
+                    <option value="comprador">Cliente</option>
+                    <option value="revendedor">Revendedor</option>
+                    <option value="gerente">Gerente</option>
+                    <option value="admin">Admin</option>
+                  </select>
+                </div>
+                <div>
+                  <label style={{ fontSize: '12px', fontWeight: '600', display: 'block', marginBottom: '4px' }}>Status</label>
+                  <select
+                    value={editingUser.status || 'ativo'}
+                    onChange={e => setEditingUser({ ...editingUser, status: e.target.value })}
+                    style={{ width: '100%', padding: '9px 10px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '13px', backgroundColor: '#fff' }}
+                  >
+                    <option value="ativo">Ativo</option>
+                    <option value="bloqueado">Bloqueado</option>
+                  </select>
+                </div>
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', marginTop: '8px' }}>
+                <button type="button" onClick={() => setEditingUser(null)} style={{ padding: '9px 16px', borderRadius: '8px', border: '1px solid #CBD5E1', background: '#FFFFFF', cursor: 'pointer', fontSize: '13px' }}>
+                  Cancelar
+                </button>
+                <button type="submit" style={{ padding: '9px 18px', borderRadius: '8px', border: 'none', backgroundColor: 'var(--snack-green-dark)', color: '#FFFFFF', fontWeight: '700', fontSize: '13px', cursor: 'pointer' }}>
+                  Salvar Alterações
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}

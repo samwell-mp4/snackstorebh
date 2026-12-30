@@ -14,6 +14,7 @@ export default function AdminOrders() {
     products,
     updateOrder,
     deleteOrder,
+    bulkOrders,
     updateOrderStatus, 
     generateOrderPix 
   } = useStoreData();
@@ -24,6 +25,11 @@ export default function AdminOrders() {
   const [channelFilter, setChannelFilter] = useState('ALL'); // 'ALL' | 'revendedor' | 'varejo'
   const [modalityFilter, setModalityFilter] = useState('ALL'); // 'ALL' | 'expresso' | 'programado_7' | 'economico_15'
   const [dateFilter, setDateFilter] = useState('ALL'); // 'ALL' | 'today' | '7d' | 'month'
+
+  // Bulk selection state
+  const [selectedOrderIds, setSelectedOrderIds] = useState(new Set());
+  const [bulkStatusTarget, setBulkStatusTarget] = useState('pago');
+  const [isBulkRunning, setIsBulkRunning] = useState(false);
 
   // Modals state
   const [selectedOrder, setSelectedOrder] = useState(null); // For Comanda view/print
@@ -450,6 +456,75 @@ export default function AdminOrders() {
         </select>
       </div>
 
+      {/* SEGMENTED BULK ACTION BAR FOR ORDERS */}
+      {selectedOrderIds.size > 0 && (
+        <div style={{
+          backgroundColor: '#142411', color: '#FFFFFF', borderRadius: '12px', padding: '12px 18px',
+          display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px'
+        }}>
+          <div style={{ fontSize: '13px', fontWeight: '700' }}>
+            {selectedOrderIds.size} pedido(s) selecionado(s)
+          </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+            <select
+              value={bulkStatusTarget}
+              onChange={e => setBulkStatusTarget(e.target.value)}
+              style={{ padding: '7px 10px', borderRadius: '6px', border: 'none', fontSize: '12px', fontWeight: '600', color: '#111827' }}
+            >
+              <option value="pago">Marcar como Pago</option>
+              <option value="separacao">Marcar como Em Separação</option>
+              <option value="enviado">Marcar como Enviado</option>
+              <option value="entregue">Marcar como Entregue</option>
+              <option value="cancelado">Marcar como Cancelado</option>
+            </select>
+            <button
+              type="button"
+              disabled={isBulkRunning}
+              onClick={async () => {
+                setIsBulkRunning(true);
+                try {
+                  const ids = Array.from(selectedOrderIds);
+                  await bulkOrders(ids, { action: 'status', status: bulkStatusTarget });
+                  setSelectedOrderIds(new Set());
+                  showFeedback(`${ids.length} pedido(s) atualizado(s) para "${bulkStatusTarget}".`);
+                } finally {
+                  setIsBulkRunning(false);
+                }
+              }}
+              style={{ backgroundColor: '#166534', color: '#FFFFFF', border: 'none', padding: '7px 14px', borderRadius: '6px', fontSize: '12px', fontWeight: '700', cursor: 'pointer' }}
+            >
+              Aplicar Status
+            </button>
+            <button
+              type="button"
+              disabled={isBulkRunning}
+              onClick={async () => {
+                const ids = Array.from(selectedOrderIds);
+                if (!window.confirm(`Excluir permanentemente ${ids.length} pedido(s) selecionado(s) e suas remessas?`)) return;
+                setIsBulkRunning(true);
+                try {
+                  await bulkOrders(ids, { action: 'delete' });
+                  setSelectedOrderIds(new Set());
+                  showFeedback(`${ids.length} pedido(s) excluído(s).`);
+                } finally {
+                  setIsBulkRunning(false);
+                }
+              }}
+              style={{ backgroundColor: '#DC2626', color: '#FFFFFF', border: 'none', padding: '7px 14px', borderRadius: '6px', fontSize: '12px', fontWeight: '700', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '5px' }}
+            >
+              <Trash2 size={13} /> Excluir Selecionados
+            </button>
+            <button
+              type="button"
+              onClick={() => setSelectedOrderIds(new Set())}
+              style={{ backgroundColor: 'rgba(255,255,255,0.12)', color: '#FFFFFF', border: 'none', padding: '7px 12px', borderRadius: '6px', fontSize: '12px', cursor: 'pointer' }}
+            >
+              Limpar
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* ORDERS TABLE */}
       <div style={{
         backgroundColor: '#FFFFFF', borderRadius: '16px', border: '1px solid rgba(41,69,31,0.08)',
@@ -459,7 +534,21 @@ export default function AdminOrders() {
           <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '13px' }}>
             <thead>
               <tr style={{ backgroundColor: '#FAF8F2', borderBottom: '1px solid rgba(41,69,31,0.08)', color: 'var(--snack-muted)', fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
-                <th style={{ padding: '14px 18px' }}>Pedido / Tipo</th>
+                <th style={{ padding: '14px 12px', width: '36px' }}>
+                  <input
+                    type="checkbox"
+                    aria-label="Selecionar todos os pedidos"
+                    checked={filteredOrders.length > 0 && filteredOrders.every(o => selectedOrderIds.has(o.id))}
+                    onChange={() => {
+                      if (filteredOrders.length > 0 && filteredOrders.every(o => selectedOrderIds.has(o.id))) {
+                        setSelectedOrderIds(new Set());
+                      } else {
+                        setSelectedOrderIds(new Set(filteredOrders.map(o => o.id)));
+                      }
+                    }}
+                  />
+                </th>
+                <th style={{ padding: '14px 14px' }}>Pedido / Tipo</th>
                 <th style={{ padding: '14px 12px' }}>Data</th>
                 <th style={{ padding: '14px 12px' }}>Cliente / Destino</th>
                 <th style={{ padding: '14px 12px' }}>Fragrâncias</th>
@@ -472,7 +561,7 @@ export default function AdminOrders() {
             <tbody>
               {filteredOrders.length === 0 ? (
                 <tr>
-                  <td colSpan={8} style={{ padding: '48px 18px', textAlign: 'center', color: 'var(--snack-muted)' }}>
+                  <td colSpan={9} style={{ padding: '48px 18px', textAlign: 'center', color: 'var(--snack-muted)' }}>
                     Nenhum pedido encontrado com os filtros selecionados.
                   </td>
                 </tr>
@@ -493,8 +582,25 @@ export default function AdminOrders() {
                       onMouseLeave={e => e.currentTarget.style.backgroundColor = '#FFFFFF'}
                     >
                       
+                      {/* Bulk Checkbox */}
+                      <td style={{ padding: '14px 12px' }}>
+                        <input
+                          type="checkbox"
+                          aria-label={`Selecionar pedido ${order.order_number}`}
+                          checked={selectedOrderIds.has(order.id)}
+                          onChange={() => {
+                            setSelectedOrderIds(prev => {
+                              const next = new Set(prev);
+                              if (next.has(order.id)) next.delete(order.id);
+                              else next.add(order.id);
+                              return next;
+                            });
+                          }}
+                        />
+                      </td>
+
                       {/* Order number */}
-                      <td style={{ padding: '14px 18px' }}>
+                      <td style={{ padding: '14px 14px' }}>
                         <div style={{ fontWeight: '800', color: 'var(--snack-green-dark)', fontSize: '13px', display: 'flex', alignItems: 'center', gap: '6px' }}>
                           <span>#{order.order_number}</span>
                           {isMulti && (

@@ -460,11 +460,11 @@ app.post('/api/products', async (req, res) => {
   if (isConnected) {
     try {
       const insert = await pool.query(`
-        INSERT INTO products (code, name, brand, volume, price, cost_price, stock, min_stock, gender, image, images, tags, description, long_description, olfactory_family, inspired_by, notes, slug, category_slugs, is_active)
-        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20)
+        INSERT INTO products (code, name, brand, volume, price, wholesale_price, cost_price, stock, min_stock, gender, image, images, tags, description, long_description, olfactory_family, inspired_by, notes, slug, category_slugs, is_active)
+        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21)
         RETURNING *
       `, [
-        norm.code, norm.name, norm.brand, norm.volume, norm.price, norm.cost_price, norm.stock, norm.min_stock,
+        norm.code, norm.name, norm.brand, norm.volume, norm.price, norm.wholesale_price, norm.cost_price, norm.stock, norm.min_stock,
         norm.gender, norm.image, norm.images, norm.tags, norm.description, norm.longDescription,
         norm.olfactoryFamily, norm.inspiredBy, norm.notes, norm.slug, norm.categorySlugs, norm.is_active
       ]);
@@ -496,28 +496,30 @@ app.put('/api/products/:code', async (req, res) => {
             brand = COALESCE($2, brand),
             volume = COALESCE($3, volume),
             price = COALESCE($4, price),
-            cost_price = COALESCE($5, cost_price),
-            stock = COALESCE($6, stock),
-            min_stock = COALESCE($7, min_stock),
-            gender = COALESCE($8, gender),
-            image = COALESCE($9, image),
-            images = COALESCE($10, images),
-            tags = COALESCE($11, tags),
-            description = COALESCE($12, description),
-            long_description = COALESCE($13, long_description),
-            olfactory_family = COALESCE($14, olfactory_family),
-            inspired_by = COALESCE($15, inspired_by),
-            category_slugs = COALESCE($16, category_slugs),
-            is_active = COALESCE($17, is_active),
+            wholesale_price = COALESCE($5, wholesale_price),
+            cost_price = COALESCE($6, cost_price),
+            stock = COALESCE($7, stock),
+            min_stock = COALESCE($8, min_stock),
+            gender = COALESCE($9, gender),
+            image = COALESCE($10, image),
+            images = COALESCE($11, images),
+            tags = COALESCE($12, tags),
+            description = COALESCE($13, description),
+            long_description = COALESCE($14, long_description),
+            olfactory_family = COALESCE($15, olfactory_family),
+            inspired_by = COALESCE($16, inspired_by),
+            category_slugs = COALESCE($17, category_slugs),
+            is_active = COALESCE($18, is_active),
             updated_at = CURRENT_TIMESTAMP
-        WHERE code = $18
+        WHERE code = $19
         RETURNING *
       `, [
         raw.name ?? null, raw.brand ?? null, raw.volume ?? null,
-        raw.price !== undefined ? raw.price : null,
-        raw.cost_price !== undefined ? raw.cost_price : null,
-        raw.stock !== undefined ? raw.stock : null,
-        raw.min_stock !== undefined ? raw.min_stock : null,
+        raw.price !== undefined ? parseFloat(raw.price) : null,
+        raw.wholesale_price !== undefined && raw.wholesale_price !== '' ? parseFloat(raw.wholesale_price) : null,
+        raw.cost_price !== undefined ? parseFloat(raw.cost_price) : null,
+        raw.stock !== undefined ? parseInt(raw.stock, 10) : null,
+        raw.min_stock !== undefined ? parseInt(raw.min_stock, 10) : null,
         raw.gender ?? null, mainImage ?? null, images ?? null, raw.tags ?? null, raw.description ?? null, raw.longDescription ?? null,
         raw.olfactoryFamily ?? null, raw.inspiredBy ?? null, raw.categorySlugs ?? null,
         raw.is_active !== undefined ? raw.is_active : null, code
@@ -681,8 +683,16 @@ app.post('/api/products/batch', async (req, res) => {
       if (updates.price !== undefined) {
         await pool.query('UPDATE products SET price = $1, updated_at = CURRENT_TIMESTAMP WHERE code = ANY($2)', [parseFloat(updates.price) || 0, codes]);
       }
+      if (updates.pricePercent !== undefined) {
+        const factor = 1 + (parseFloat(updates.pricePercent) || 0) / 100;
+        await pool.query('UPDATE products SET price = ROUND((price * $1)::numeric, 2), updated_at = CURRENT_TIMESTAMP WHERE code = ANY($2)', [factor, codes]);
+      }
       if (updates.wholesale_price !== undefined) {
         await pool.query('UPDATE products SET wholesale_price = $1, updated_at = CURRENT_TIMESTAMP WHERE code = ANY($2)', [parseFloat(updates.wholesale_price) || 0, codes]);
+      }
+      if (updates.wholesalePricePercent !== undefined) {
+        const factor = 1 - Math.abs(parseFloat(updates.wholesalePricePercent) || 0) / 100;
+        await pool.query('UPDATE products SET wholesale_price = ROUND((price * $1)::numeric, 2), updated_at = CURRENT_TIMESTAMP WHERE code = ANY($2)', [factor, codes]);
       }
       if (updates.cost_price !== undefined) {
         await pool.query('UPDATE products SET cost_price = $1, updated_at = CURRENT_TIMESTAMP WHERE code = ANY($2)', [parseFloat(updates.cost_price) || 0, codes]);
@@ -690,6 +700,24 @@ app.post('/api/products/batch', async (req, res) => {
       if (updates.is_active !== undefined) {
         await pool.query('UPDATE products SET is_active = $1, updated_at = CURRENT_TIMESTAMP WHERE code = ANY($2)', [Boolean(updates.is_active), codes]);
       }
+      if (updates.gender && typeof updates.gender === 'string') {
+        await pool.query('UPDATE products SET gender = $1, updated_at = CURRENT_TIMESTAMP WHERE code = ANY($2)', [updates.gender, codes]);
+      }
+      if (updates.brand && typeof updates.brand === 'string') {
+        await pool.query('UPDATE products SET brand = $1, updated_at = CURRENT_TIMESTAMP WHERE code = ANY($2)', [updates.brand, codes]);
+      }
+      if (updates.addTag && typeof updates.addTag === 'string') {
+        await pool.query('UPDATE products SET tags = array_append(array_remove(COALESCE(tags, ARRAY[]::text[]), $1), $1), updated_at = CURRENT_TIMESTAMP WHERE code = ANY($2)', [updates.addTag, codes]);
+      }
+      if (updates.removeTag && typeof updates.removeTag === 'string') {
+        await pool.query('UPDATE products SET tags = array_remove(COALESCE(tags, ARRAY[]::text[]), $1), updated_at = CURRENT_TIMESTAMP WHERE code = ANY($2)', [updates.removeTag, codes]);
+      }
+      if (updates.addCategory && typeof updates.addCategory === 'string') {
+        await pool.query('UPDATE products SET category_slugs = array_append(array_remove(COALESCE(category_slugs, ARRAY[]::text[]), $1), $1), updated_at = CURRENT_TIMESTAMP WHERE code = ANY($2)', [updates.addCategory, codes]);
+      }
+      const refreshed = await pool.query('SELECT * FROM products ORDER BY id DESC');
+      memoryStore.products = refreshed.rows.map(normalizeProduct);
+      return res.json({ success: true, count: codes.length, products: memoryStore.products });
     } catch (e) {
       console.warn('DB error batch update:', e.message);
     }
@@ -2273,24 +2301,124 @@ app.put('/api/users/:id/password', async (req, res) => {
   return res.status(404).json({ error: 'Usuário não encontrado.' });
 });
 
-app.delete('/api/users/:id', async (req, res) => {
+// Full user edit (name, email, phone, role, status)
+app.put('/api/users/:id', async (req, res) => {
   const { id } = req.params;
+  const numId = parseInt(id, 10);
+  const { name, email, phone, role, status } = req.body;
+
+  if (role && !['admin', 'gerente', 'revendedor', 'comprador'].includes(role)) {
+    return res.status(400).json({ error: 'Papel (role) inválido.' });
+  }
 
   if (isConnected) {
     try {
-      await pool.query('DELETE FROM users WHERE id = $1', [id]);
-      return res.json({ success: true, message: 'Usuário excluído com sucesso.' });
+      const result = await pool.query(`
+        UPDATE users
+        SET name = COALESCE($1, name),
+            email = COALESCE($2, email),
+            phone = COALESCE($3, phone),
+            role = COALESCE($4, role),
+            status = COALESCE($5, status)
+        WHERE id = $6
+        RETURNING id, name, email, role, phone, status, created_at
+      `, [name || null, email || null, phone !== undefined ? phone : null, role || null, status || null, numId]);
+      if (result.rows.length > 0) {
+        const updated = result.rows[0];
+        const idx = memoryStore.users.findIndex(u => u.id === numId);
+        if (idx !== -1) memoryStore.users[idx] = { ...memoryStore.users[idx], ...updated };
+        return res.json({ success: true, user: updated });
+      }
+    } catch (e) {
+      console.warn('DB error updating user:', e.message);
+      if (e.code === '23505') return res.status(400).json({ error: 'Este e-mail já está em uso por outro usuário.' });
+    }
+  }
+
+  const user = memoryStore.users.find(u => u.id === numId);
+  if (user) {
+    if (name) user.name = name;
+    if (email) user.email = email;
+    if (phone !== undefined) user.phone = phone;
+    if (role) user.role = role;
+    if (status) user.status = status;
+    const { password_hash, ...safe } = user;
+    return res.json({ success: true, user: safe });
+  }
+  return res.status(404).json({ error: 'Usuário não encontrado.' });
+});
+
+// Bulk actions on users (delete, role, status)
+app.post('/api/users/batch', async (req, res) => {
+  const { ids, action, role, status } = req.body;
+  if (!Array.isArray(ids) || ids.length === 0) {
+    return res.status(400).json({ error: 'Selecione ao menos um usuário.' });
+  }
+  const numIds = ids.map(i => parseInt(i, 10)).filter(n => !isNaN(n));
+
+  if (action === 'delete') {
+    if (isConnected) {
+      try {
+        await pool.query("DELETE FROM users WHERE id = ANY($1) AND LOWER(email) <> 'admin@snackstorebh.com.br'", [numIds]);
+      } catch (e) {
+        console.warn('DB error batch deleting users:', e.message);
+      }
+    }
+    const idSet = new Set(numIds);
+    memoryStore.users = memoryStore.users.filter(u => !idSet.has(u.id) || u.email?.toLowerCase() === 'admin@snackstorebh.com.br');
+    return res.json({ success: true, count: numIds.length });
+  }
+
+  if (action === 'role' && ['admin', 'gerente', 'revendedor', 'comprador'].includes(role)) {
+    if (isConnected) {
+      try {
+        await pool.query("UPDATE users SET role = $1 WHERE id = ANY($2) AND LOWER(email) <> 'admin@snackstorebh.com.br'", [role, numIds]);
+      } catch (e) {
+        console.warn('DB error batch role update:', e.message);
+      }
+    }
+    const idSet = new Set(numIds);
+    memoryStore.users.forEach(u => {
+      if (idSet.has(u.id) && u.email?.toLowerCase() !== 'admin@snackstorebh.com.br') u.role = role;
+    });
+    return res.json({ success: true, count: numIds.length });
+  }
+
+  if (action === 'status' && ['ativo', 'bloqueado', 'inativo'].includes(status)) {
+    if (isConnected) {
+      try {
+        await pool.query("UPDATE users SET status = $1 WHERE id = ANY($2) AND LOWER(email) <> 'admin@snackstorebh.com.br'", [status, numIds]);
+      } catch (e) {
+        console.warn('DB error batch status update:', e.message);
+      }
+    }
+    const idSet = new Set(numIds);
+    memoryStore.users.forEach(u => {
+      if (idSet.has(u.id) && u.email?.toLowerCase() !== 'admin@snackstorebh.com.br') u.status = status;
+    });
+    return res.json({ success: true, count: numIds.length });
+  }
+
+  return res.status(400).json({ error: 'Ação em massa inválida.' });
+});
+
+app.delete('/api/users/:id', async (req, res) => {
+  const { id } = req.params;
+  const numId = parseInt(id, 10);
+
+  if (isConnected) {
+    try {
+      await pool.query("DELETE FROM users WHERE id = $1 AND LOWER(email) <> 'admin@snackstorebh.com.br'", [numId]);
     } catch (e) {
       console.warn('DB error deleting user:', e.message);
     }
   }
 
-  const index = memoryStore.users.findIndex(u => u.id === parseInt(id));
+  const index = memoryStore.users.findIndex(u => u.id === numId && u.email?.toLowerCase() !== 'admin@snackstorebh.com.br');
   if (index !== -1) {
     memoryStore.users.splice(index, 1);
-    return res.json({ success: true, message: 'Usuário excluído com sucesso.' });
   }
-  return res.status(404).json({ error: 'Usuário não encontrado.' });
+  return res.json({ success: true, message: 'Usuário excluído com sucesso.' });
 });
 
 // ==========================================
@@ -2818,6 +2946,74 @@ app.put('/api/orders/:id', async (req, res) => {
   return res.status(404).json({ error: 'Pedido não encontrado.' });
 });
 
+// Batch operations on orders (bulk delete & bulk status update)
+app.post('/api/orders/batch', async (req, res) => {
+  const { ids, action, status } = req.body;
+  if (!Array.isArray(ids) || ids.length === 0) {
+    return res.status(400).json({ error: 'Selecione ao menos um pedido.' });
+  }
+
+  const strIds = ids.map(String);
+  const numIds = ids.map(i => parseInt(i, 10)).filter(n => !isNaN(n));
+
+  if (action === 'delete') {
+    if (isConnected) {
+      try {
+        const found = await pool.query(
+          'SELECT id FROM orders WHERE id = ANY($1) OR order_number = ANY($2)',
+          [numIds.length > 0 ? numIds : [-1], strIds]
+        );
+        const targetIds = found.rows.map(r => r.id);
+        if (targetIds.length > 0) {
+          await pool.query('DELETE FROM shipments WHERE order_id = ANY($1)', [targetIds]);
+          await pool.query('DELETE FROM financial_transactions WHERE reference_order_id = ANY($1)', [targetIds]);
+          await pool.query('DELETE FROM orders WHERE id = ANY($1)', [targetIds]);
+        }
+      } catch (e) {
+        console.warn('DB error batch deleting orders:', e.message);
+      }
+    }
+
+    const strSet = new Set(strIds);
+    const removedOrderIds = new Set();
+    const removedOrderNums = new Set();
+    memoryStore.orders = memoryStore.orders.filter(o => {
+      if (strSet.has(String(o.id)) || strSet.has(String(o.order_number))) {
+        removedOrderIds.add(o.id);
+        if (o.order_number) removedOrderNums.add(o.order_number);
+        return false;
+      }
+      return true;
+    });
+    memoryStore.shipments = memoryStore.shipments.filter(s => !removedOrderIds.has(s.order_id));
+    memoryStore.transactions = memoryStore.transactions.filter(t => !removedOrderIds.has(t.reference_order_id));
+    return res.json({ success: true, count: strIds.length });
+  }
+
+  if (action === 'status' && status) {
+    if (isConnected) {
+      try {
+        await pool.query(
+          'UPDATE orders SET status = $1, updated_at = CURRENT_TIMESTAMP WHERE id = ANY($2) OR order_number = ANY($3)',
+          [status, numIds.length > 0 ? numIds : [-1], strIds]
+        );
+      } catch (e) {
+        console.warn('DB error batch updating order status:', e.message);
+      }
+    }
+    const strSet = new Set(strIds);
+    memoryStore.orders.forEach(o => {
+      if (strSet.has(String(o.id)) || strSet.has(String(o.order_number))) {
+        o.status = status;
+        o.updated_at = new Date().toISOString();
+      }
+    });
+    return res.json({ success: true, count: strIds.length, status });
+  }
+
+  return res.status(400).json({ error: 'Ação em massa inválida.' });
+});
+
 // Delete order by Admin (Cascades to shipments & transactions)
 app.delete('/api/orders/:id', async (req, res) => {
   const { id } = req.params;
@@ -3109,23 +3305,138 @@ app.get('/api/finance/summary', async (req, res) => {
   });
 });
 
-app.get('/api/finance/transactions', (req, res) => {
+app.get('/api/finance/transactions', async (req, res) => {
+  if (isConnected) {
+    try {
+      const result = await pool.query('SELECT * FROM financial_transactions ORDER BY created_at DESC, id DESC');
+      memoryStore.transactions = result.rows.map(r => ({
+        ...r,
+        amount: parseFloat(r.amount || 0)
+      }));
+      return res.json(memoryStore.transactions);
+    } catch (e) {
+      console.warn('DB error loading financial_transactions:', e.message);
+    }
+  }
   return res.json(memoryStore.transactions);
 });
 
-app.post('/api/finance/transactions', (req, res) => {
+app.post('/api/finance/transactions', async (req, res) => {
   const { type, category, amount, description, payment_method } = req.body;
+  const txType = type === 'receita' ? 'receita' : 'despesa';
+  const txCategory = category || 'Geral';
+  const txAmount = Number(parseFloat(amount || 0).toFixed(2));
+  const txDescription = description || txCategory;
+  const txMethod = payment_method || 'Pix';
+
+  if (isConnected) {
+    try {
+      const insert = await pool.query(
+        `INSERT INTO financial_transactions (type, category, amount, description, payment_method)
+         VALUES ($1, $2, $3, $4, $5)
+         RETURNING *`,
+        [txType, txCategory, txAmount, txDescription, txMethod]
+      );
+      if (insert.rows.length > 0) {
+        const created = { ...insert.rows[0], amount: parseFloat(insert.rows[0].amount || 0) };
+        memoryStore.transactions.unshift(created);
+        return res.status(201).json(created);
+      }
+    } catch (e) {
+      console.warn('DB error inserting financial_transaction:', e.message);
+    }
+  }
+
   const newTx = {
-    id: memoryStore.transactions.length + 1,
-    type: type || 'despesa',
-    category: category || 'Geral',
-    amount: parseFloat(amount || 0),
-    description: description || '',
-    payment_method: payment_method || 'Pix',
+    id: Date.now(),
+    type: txType,
+    category: txCategory,
+    amount: txAmount,
+    description: txDescription,
+    payment_method: txMethod,
     created_at: new Date().toISOString()
   };
   memoryStore.transactions.unshift(newTx);
-  return res.json(newTx);
+  return res.status(201).json(newTx);
+});
+
+app.put('/api/finance/transactions/:id', async (req, res) => {
+  const numId = parseInt(req.params.id, 10);
+  const { type, category, amount, description, payment_method } = req.body;
+  const txAmount = amount !== undefined ? Number(parseFloat(amount || 0).toFixed(2)) : null;
+
+  if (isConnected) {
+    try {
+      const update = await pool.query(
+        `UPDATE financial_transactions
+         SET type = COALESCE($1, type),
+             category = COALESCE($2, category),
+             amount = COALESCE($3, amount),
+             description = COALESCE($4, description),
+             payment_method = COALESCE($5, payment_method)
+         WHERE id = $6
+         RETURNING *`,
+        [type || null, category || null, txAmount, description || null, payment_method || null, numId]
+      );
+      if (update.rows.length > 0) {
+        const updated = { ...update.rows[0], amount: parseFloat(update.rows[0].amount || 0) };
+        const idx = memoryStore.transactions.findIndex(t => t.id === numId);
+        if (idx !== -1) memoryStore.transactions[idx] = updated;
+        return res.json(updated);
+      }
+    } catch (e) {
+      console.warn('DB error updating financial_transaction:', e.message);
+    }
+  }
+
+  const tx = memoryStore.transactions.find(t => t.id === numId);
+  if (tx) {
+    if (type) tx.type = type;
+    if (category) tx.category = category;
+    if (txAmount !== null) tx.amount = txAmount;
+    if (description) tx.description = description;
+    if (payment_method) tx.payment_method = payment_method;
+    return res.json(tx);
+  }
+  return res.status(404).json({ error: 'Movimentação não encontrada.' });
+});
+
+app.delete('/api/finance/transactions/:id', async (req, res) => {
+  const numId = parseInt(req.params.id, 10);
+
+  if (isConnected) {
+    try {
+      await pool.query('DELETE FROM financial_transactions WHERE id = $1', [numId]);
+    } catch (e) {
+      console.warn('DB error deleting financial_transaction:', e.message);
+    }
+  }
+
+  memoryStore.transactions = memoryStore.transactions.filter(t => t.id !== numId);
+  return res.json({ success: true, id: numId });
+});
+
+app.post('/api/finance/transactions/batch', async (req, res) => {
+  const { ids, action } = req.body;
+  if (!Array.isArray(ids) || ids.length === 0) {
+    return res.status(400).json({ error: 'Selecione ao menos uma movimentação.' });
+  }
+  const numIds = ids.map(i => parseInt(i, 10)).filter(n => !isNaN(n));
+
+  if (action === 'delete') {
+    if (isConnected) {
+      try {
+        await pool.query('DELETE FROM financial_transactions WHERE id = ANY($1)', [numIds]);
+      } catch (e) {
+        console.warn('DB error batch deleting financial_transactions:', e.message);
+      }
+    }
+    const idSet = new Set(numIds);
+    memoryStore.transactions = memoryStore.transactions.filter(t => !idSet.has(t.id));
+    return res.json({ success: true, count: numIds.length });
+  }
+
+  return res.status(400).json({ error: 'Ação em massa inválida.' });
 });
 
 // WhatsApp Integration Endpoints (Evolution API)

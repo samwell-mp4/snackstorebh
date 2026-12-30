@@ -215,6 +215,12 @@ export function StoreDataProvider({ children }) {
     return res;
   };
 
+  const bulkOrders = async (ids, payload) => {
+    const res = await apiService.bulkOrders(ids, payload);
+    await loadData();
+    return res;
+  };
+
   const generateOrderPix = async (id) => {
     const res = await apiService.generateOrderPix(id);
     await loadData();
@@ -226,6 +232,24 @@ export function StoreDataProvider({ children }) {
     const created = await apiService.addTransaction(data);
     await loadData();
     return created;
+  };
+
+  const updateTransaction = async (id, data) => {
+    const updated = await apiService.updateTransaction(id, data);
+    await loadData();
+    return updated;
+  };
+
+  const deleteTransaction = async (id) => {
+    const res = await apiService.deleteTransaction(id);
+    await loadData();
+    return res;
+  };
+
+  const bulkDeleteTransactions = async (ids) => {
+    const res = await apiService.bulkDeleteTransactions(ids);
+    await loadData();
+    return res;
   };
 
   // Logistics actions
@@ -318,9 +342,13 @@ export function StoreDataProvider({ children }) {
       createOrder,
       updateOrder,
       deleteOrder,
+      bulkOrders,
       updateOrderStatus,
       generateOrderPix,
       addTransaction,
+      updateTransaction,
+      deleteTransaction,
+      bulkDeleteTransactions,
       updateProductLogistics,
       bulkUpdateLogistics,
       saveRecipient,

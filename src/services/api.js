@@ -525,6 +525,39 @@ export const apiService = {
     return { success: false, message: 'Falha ao cadastrar usuário.' };
   },
 
+  async updateUser(id, data) {
+    const remote = await fetchSafe(`/api/users/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(data)
+    });
+    if (typeof window !== 'undefined') {
+      const users = JSON.parse(localStorage.getItem(STORAGE_KEYS.USERS) || '[]');
+      const updated = users.map(u => u.id === id ? { ...u, ...data, ...(remote?.user || {}) } : u);
+      safeSetItem(STORAGE_KEYS.USERS, JSON.stringify(updated));
+    }
+    return remote || { success: true, user: { id, ...data } };
+  },
+
+  async bulkUsers(ids, payload) {
+    const remote = await fetchSafe('/api/users/batch', {
+      method: 'POST',
+      body: JSON.stringify({ ids, ...payload })
+    });
+    if (typeof window !== 'undefined') {
+      const idSet = new Set(ids);
+      let users = JSON.parse(localStorage.getItem(STORAGE_KEYS.USERS) || '[]');
+      if (payload.action === 'delete') {
+        users = users.filter(u => !idSet.has(u.id) || u.email?.toLowerCase() === 'admin@snackstorebh.com.br');
+      } else if (payload.action === 'role' && payload.role) {
+        users = users.map(u => (idSet.has(u.id) && u.email?.toLowerCase() !== 'admin@snackstorebh.com.br') ? { ...u, role: payload.role } : u);
+      } else if (payload.action === 'status' && payload.status) {
+        users = users.map(u => (idSet.has(u.id) && u.email?.toLowerCase() !== 'admin@snackstorebh.com.br') ? { ...u, status: payload.status } : u);
+      }
+      safeSetItem(STORAGE_KEYS.USERS, JSON.stringify(users));
+    }
+    return remote || { success: true, count: ids.length };
+  },
+
   async deleteUser(id) {
     const remote = await fetchSafe(`/api/users/${id}`, {
       method: 'DELETE'
@@ -714,33 +747,32 @@ export const apiService = {
       body: JSON.stringify({ codes, updates })
     });
 
+    if (remote && Array.isArray(remote.products) && remote.products.length > 0) {
+      if (typeof window !== 'undefined') {
+        safeSetItem(STORAGE_KEYS.PRODUCTS, JSON.stringify(remote.products));
+      }
+      return remote.products;
+    }
+
     if (typeof window !== 'undefined') {
       const current = this.getStoredProducts();
       const codesSet = new Set(codes);
       const updated = current.map(p => {
         if (!codesSet.has(p.code)) return p;
         const copy = { ...p };
-        if (updates.stock !== undefined) {
-          copy.stock = Math.max(0, parseInt(updates.stock, 10) || 0);
-        }
-        if (updates.stockDelta !== undefined) {
-          copy.stock = Math.max(0, (copy.stock || 0) + parseInt(updates.stockDelta, 10));
-        }
-        if (updates.price !== undefined) {
-          copy.price = parseFloat(updates.price) || 0;
-        }
-        if (updates.pricePercent !== undefined) {
-          copy.price = Math.round(copy.price * (1 + parseFloat(updates.pricePercent) / 100) * 100) / 100;
-        }
-        if (updates.is_active !== undefined) {
-          copy.is_active = Boolean(updates.is_active);
-        }
-        if (updates.addTag && typeof updates.addTag === 'string') {
-          copy.tags = Array.from(new Set([...(copy.tags || []), updates.addTag]));
-        }
-        if (updates.removeTag && typeof updates.removeTag === 'string') {
-          copy.tags = (copy.tags || []).filter(t => t !== updates.removeTag);
-        }
+        if (updates.stock !== undefined) copy.stock = Math.max(0, parseInt(updates.stock, 10) || 0);
+        if (updates.stockDelta !== undefined) copy.stock = Math.max(0, (copy.stock || 0) + parseInt(updates.stockDelta, 10));
+        if (updates.price !== undefined) copy.price = parseFloat(updates.price) || 0;
+        if (updates.pricePercent !== undefined) copy.price = Math.round(copy.price * (1 + parseFloat(updates.pricePercent) / 100) * 100) / 100;
+        if (updates.wholesale_price !== undefined) copy.wholesale_price = parseFloat(updates.wholesale_price) || 0;
+        if (updates.wholesalePricePercent !== undefined) copy.wholesale_price = Math.round((copy.price || 0) * (1 - Math.abs(parseFloat(updates.wholesalePricePercent)) / 100) * 100) / 100;
+        if (updates.cost_price !== undefined) copy.cost_price = parseFloat(updates.cost_price) || 0;
+        if (updates.is_active !== undefined) copy.is_active = Boolean(updates.is_active);
+        if (updates.gender) copy.gender = updates.gender;
+        if (updates.brand) copy.brand = updates.brand;
+        if (updates.addTag) copy.tags = Array.from(new Set([...(copy.tags || []), updates.addTag]));
+        if (updates.removeTag) copy.tags = (copy.tags || []).filter(t => t !== updates.removeTag);
+        if (updates.addCategory) copy.categorySlugs = Array.from(new Set([...(copy.categorySlugs || []), updates.addCategory]));
         return copy;
       });
       safeSetItem(STORAGE_KEYS.PRODUCTS, JSON.stringify(updated));
@@ -1051,6 +1083,36 @@ export const apiService = {
     return remote;
   },
 
+  async bulkOrders(ids, payload) {
+    const remote = await fetchSafe('/api/orders/batch', {
+      method: 'POST',
+      body: JSON.stringify({ ids, ...payload })
+    });
+    if (typeof window !== 'undefined') {
+      const strSet = new Set(ids.map(String));
+      let orders = JSON.parse(localStorage.getItem(STORAGE_KEYS.ORDERS) || '[]');
+      if (payload.action === 'delete') {
+        const removedIds = new Set();
+        orders = orders.filter(o => {
+          if (strSet.has(String(o.id)) || strSet.has(String(o.order_number))) {
+            removedIds.add(o.id);
+            return false;
+          }
+          return true;
+        });
+        safeSetItem(STORAGE_KEYS.ORDERS, JSON.stringify(orders));
+        const shipments = JSON.parse(localStorage.getItem(STORAGE_KEYS.SHIPMENTS) || '[]');
+        safeSetItem(STORAGE_KEYS.SHIPMENTS, JSON.stringify(shipments.filter(s => !removedIds.has(s.order_id))));
+        const tx = JSON.parse(localStorage.getItem(STORAGE_KEYS.TRANSACTIONS) || '[]');
+        safeSetItem(STORAGE_KEYS.TRANSACTIONS, JSON.stringify(tx.filter(t => !removedIds.has(t.reference_order_id))));
+      } else if (payload.action === 'status' && payload.status) {
+        orders = orders.map(o => (strSet.has(String(o.id)) || strSet.has(String(o.order_number))) ? { ...o, status: payload.status } : o);
+        safeSetItem(STORAGE_KEYS.ORDERS, JSON.stringify(orders));
+      }
+    }
+    return remote || { success: true, count: ids.length };
+  },
+
   async deleteOrder(id) {
     const remote = await fetchSafe(`/api/orders/${id}`, {
       method: 'DELETE'
@@ -1143,16 +1205,21 @@ export const apiService = {
 
   async getTransactions() {
     const remote = await fetchSafe('/api/finance/transactions');
-    if (remote && Array.isArray(remote)) return remote;
+    if (remote && Array.isArray(remote)) {
+      if (typeof window !== 'undefined') safeSetItem(STORAGE_KEYS.TRANSACTIONS, JSON.stringify(remote));
+      return remote;
+    }
     if (typeof window === 'undefined') return [];
     return JSON.parse(localStorage.getItem(STORAGE_KEYS.TRANSACTIONS) || '[]');
   },
 
   async addTransaction(data) {
-    if (typeof window === 'undefined') return null;
-    const tx = JSON.parse(localStorage.getItem(STORAGE_KEYS.TRANSACTIONS) || '[]');
-    const newTx = {
-      id: tx.length + 1,
+    const remote = await fetchSafe('/api/finance/transactions', {
+      method: 'POST',
+      body: JSON.stringify(data)
+    });
+    const newTx = remote || {
+      id: Date.now(),
       type: data.type || 'despesa',
       category: data.category || 'Geral',
       amount: parseFloat(data.amount || 0),
@@ -1160,9 +1227,48 @@ export const apiService = {
       payment_method: data.payment_method || 'Pix',
       created_at: new Date().toISOString()
     };
-    tx.unshift(newTx);
-    safeSetItem(STORAGE_KEYS.TRANSACTIONS, JSON.stringify(tx));
+    if (typeof window !== 'undefined') {
+      const tx = JSON.parse(localStorage.getItem(STORAGE_KEYS.TRANSACTIONS) || '[]');
+      safeSetItem(STORAGE_KEYS.TRANSACTIONS, JSON.stringify([newTx, ...tx.filter(t => t.id !== newTx.id)]));
+    }
     return newTx;
+  },
+
+  async updateTransaction(id, data) {
+    const remote = await fetchSafe(`/api/finance/transactions/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(data)
+    });
+    if (typeof window !== 'undefined') {
+      const tx = JSON.parse(localStorage.getItem(STORAGE_KEYS.TRANSACTIONS) || '[]');
+      const updated = tx.map(t => t.id === id ? { ...t, ...data, ...(remote || {}) } : t);
+      safeSetItem(STORAGE_KEYS.TRANSACTIONS, JSON.stringify(updated));
+    }
+    return remote || { id, ...data };
+  },
+
+  async deleteTransaction(id) {
+    const remote = await fetchSafe(`/api/finance/transactions/${id}`, {
+      method: 'DELETE'
+    });
+    if (typeof window !== 'undefined') {
+      const tx = JSON.parse(localStorage.getItem(STORAGE_KEYS.TRANSACTIONS) || '[]');
+      safeSetItem(STORAGE_KEYS.TRANSACTIONS, JSON.stringify(tx.filter(t => t.id !== id)));
+    }
+    return remote || { success: true, id };
+  },
+
+  async bulkDeleteTransactions(ids) {
+    const remote = await fetchSafe('/api/finance/transactions/batch', {
+      method: 'POST',
+      body: JSON.stringify({ ids, action: 'delete' })
+    });
+    if (typeof window !== 'undefined') {
+      const idSet = new Set(ids);
+      const tx = JSON.parse(localStorage.getItem(STORAGE_KEYS.TRANSACTIONS) || '[]');
+      safeSetItem(STORAGE_KEYS.TRANSACTIONS, JSON.stringify(tx.filter(t => !idSet.has(t.id))));
+    }
+    return remote || { success: true, count: ids.length };
   },
 
   // Logistics & Availability Management
